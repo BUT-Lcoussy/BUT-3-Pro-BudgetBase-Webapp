@@ -1,0 +1,151 @@
+/* ======================================
+   BODY ET PAGE
+   ====================================== */
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f4f6f8;
+  color: #333;
+  margin: 0;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.page-wrapper {
+  background-color: #f4f6f8;
+  min-width: 100vw;
+}
+
+/* ======================================
+   DROPZONE
+   ====================================== */
+.dropzone {
+  border: 2px dashed #bbb;
+  border-radius: 12px;
+  padding: 50px;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 30px;
+  background-color: #fff;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.dropzone .icon {
+  font-size: 40px;
+  color: #bbb;
+  display: block;
+  margin-bottom: 15px;
+  transition: color 0.3s;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(51, 153, 255, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(51, 153, 255, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(51, 153, 255, 0);
+  }
+}
+
+.dropzone.active {
+  background-color: #e6f0ff;
+  border-color: #3399ff;
+  animation: pulse 1s infinite;
+}
+
+.dropzone.active .icon {
+  color: #3399ff;
+}
+
+.dropzone p {
+  margin: 0;
+  font-size: 18px;
+  transition: color 0.3s, font-weight 0.3s;
+}
+
+.dropzone p.active {
+  color: #007bff;
+  font-weight: bold;
+}
+
+/* ======================================
+   TABLEAUX
+   ====================================== */
+.table-container-wrapper {
+  overflow-x: auto; /* scroll horizontal */
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 30px;
+  background-color: #f4f6f8;
+  padding: 5px 0;
+}
+
+/* Scrollbar horizontale personnalisée */
+.table-container-wrapper::-webkit-scrollbar {
+  height: 8px;
+}
+.table-container-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+.table-container-wrapper::-webkit-scrollbar-thumb {
+  background: #007bff;
+  border-radius: 4px;
+}
+.table-container-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #0056b3;
+}
+
+.table-container {
+  padding: 15px;
+  border-radius: 10px;
+  background-color: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  min-width: max-content;
+
+  /* 🔥 Pour activer les headers sticky */
+  max-height: 400px;   /* hauteur max visible */
+  overflow-y: auto;    /* scroll vertical interne */
+}
+
+/* Table */
+.table-container table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 500px;
+}
+
+.table-container th,
+.table-container td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  white-space: nowrap; /* évite les retours à la ligne */
+}
+
+/* En-têtes collants */
+.table-container th {
+  background-color: #007bff;
+  color: #fff;
+  text-align: left;
+  position: sticky;
+  top: 0;
+  z-index: 5; /* au-dessus du contenu */
+}
+
+.table-container tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.table-container tr:hover {
+  background-color: #e6f0ff;
+}
+
+.table-container h2 {
+  margin-bottom: 15px;
+  font-size: 18px;
+  color: #007bff;
+}
