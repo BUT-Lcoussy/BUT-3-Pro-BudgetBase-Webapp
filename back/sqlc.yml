@@ -1,0 +1,53 @@
+# version: "2"
+# packages:
+#   - name: "queries"
+#     path: "queries"
+#     engine: "postgresql"
+#     schema: "graph/connect/data/schema.sql"
+#     queries: "queries/sql/"
+#     gen:
+#       go:
+#         package: "queries"
+#         out: "queries"
+#         sql_package: "pgx/v5"
+
+version: "2"
+sql:
+  - engine: "postgresql"
+    queries: "queries/sql/"
+    schema: "graph/connect/data/schema.sql"
+    database:
+      uri: "postgresql://uxowcfbh6uygzbphuykw:CKDdIlMUaivZ4v0KqoGZ@byrrlxg5ksvevfmecvht-postgresql.services.clever-cloud.com:7791/byrrlxg5ksvevfmecvht"
+    gen:
+      go:
+        package: "queries"
+        out: "queries"
+        sql_package: "pgx/v5"
+    # overrides: []
+    # database:
+    #   host: "byrrlxg5ksvevfmecvht-postgresql.services.clever-cloud.com"
+    #   port: 7791
+    #   user: "uxowcfbh6uygzbphuykw"
+    #   password: "CKDdIlMUaivZ4v0KqoGZ"
+    #   dbname: "byrrlxg5ksvevfmecvht"
+    #   sslmode: "disable"
+# version: "2"
+# version: '2'
+# servers:
+# - engine: mysql
+#   uri: "username:password@tcp(database-go:3306)/database_name?charset=utf8mb4&parseTime=True&loc=Local"
+# sql:
+# - schema: "graph/connect/data/seed.sql"
+#   queries: "queries/sql/"
+#   engine: mysql
+#   database:
+#     managed: true
+# sql:
+#   - engine: "mysql"
+#     queries: "query.sql"
+#     schema: "schema.sql"
+#     gen:
+#       go:
+#         package: "tutorial"
+#         out: "tutorial"
+#         sql_package: "pgx/v5"

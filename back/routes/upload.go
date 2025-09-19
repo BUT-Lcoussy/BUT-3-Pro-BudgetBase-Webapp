@@ -1,4 +1,4 @@
-package main
+package routes
 
 import (
 	"encoding/csv"
@@ -8,21 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func main() {
-	r := gin.Default()
-
-	// Autoriser les requêtes depuis le frontend (CORS)
-	r.Use(func(c *gin.Context) {
-		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
-		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		if c.Request.Method == "OPTIONS" {
-			c.AbortWithStatus(204)
-			return
-		}
-		c.Next()
-	})
-
+func Upload(r *gin.Engine) {
 	r.POST("/upload", func(c *gin.Context) {
 		file, err := c.FormFile("file")
 		if err != nil {
@@ -70,7 +56,4 @@ func main() {
 		log.Println("✅ CSV traité avec succès, lignes:", len(data))
 		c.JSON(http.StatusOK, gin.H{"data": data})
 	})
-
-	log.Println("🚀 Serveur démarré sur http://localhost:8080")
-	r.Run(":8080")
 }

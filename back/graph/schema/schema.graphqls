@@ -1,0 +1,65 @@
+directive @goModel(
+	model: String
+	models: [String!]
+	forceGenerate: Boolean
+) on OBJECT | INPUT_OBJECT | SCALAR | ENUM | INTERFACE | UNION
+
+directive @goField(
+	forceResolver: Boolean
+	name: String
+	omittable: Boolean
+	type: String
+) on INPUT_FIELD_DEFINITION | FIELD_DEFINITION
+
+directive @goTag(
+	key: String!
+	value: String
+) on INPUT_FIELD_DEFINITION | FIELD_DEFINITION
+
+directive @goExtraField(
+	name: String
+	type: String!
+	overrideTags: String
+	description: String
+) repeatable on OBJECT | INPUT_OBJECT
+
+interface Node {
+  id: ID!
+}
+
+enum EventCategory {
+  SOCIAL
+  TECH
+  MEETUP
+  OTHER
+}
+
+type DateRange @goModel(model: "workbench/budgetBase/graph/model.DateRange") {
+  start: String!
+  end: String!
+}
+
+type User implements Node @goModel(model: "workbench/budgetBase/graph/model.User") {
+  id: ID!
+  name: String!
+  organizedEvents: [Event!]!  @goField(forceResolver: true)
+  participatingEvents: [Event!]!  @goField(forceResolver: true)
+}
+
+type Event implements Node @goModel(model: "workbench/budgetBase/graph/model.Event") {
+  id: ID!
+  title: String!
+  category: EventCategory!
+  dateRange: DateRange!
+  date: String @deprecated(reason: "Use dateRange instead")
+  organizer: User! @goField(forceResolver: true)
+  participants: [User!]! @goField(forceResolver: true)
+}
+
+union SearchResult = User | Event
+
+type Query {
+  users: [User!]!
+  events: [Event!]!
+  search(term: String!): [SearchResult!]!
+}

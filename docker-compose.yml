@@ -1,0 +1,30 @@
+volumes:
+  go-db:
+
+
+networks:
+  gqlgen-app:
+    external: true
+
+services:
+  server:
+    container_name: gqlgen-build
+    build:
+      context: .
+      dockerfile: Dockerfile
+    hostname: gqlgen-build
+    networks:
+      - gqlgen-app
+    ports:
+      - "6005:6000"
+    restart: always
+    # depends_on:
+    #   - database
+    environment:
+      ENV: PRODUCTION
+      DB_USERNAME: username
+      DB_PASSWORD: password
+      DB_DATABASE: database_name
+      DB_HOST: database-go
+      DB_PORT: 3306
+      DB_URI: "${DB_USERNAME}:${DB_PASSWORD}@tcp(${DB_HOST}:${DB_PORT})/${DB_DATABASE}?charset=utf8mb4&parseTime=True&loc=Local"
