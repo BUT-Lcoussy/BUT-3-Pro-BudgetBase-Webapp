@@ -24,6 +24,8 @@ USER vscode
 RUN go install -v github.com/go-delve/delve/cmd/dlv@latest
 RUN go install -v github.com/sqlc-dev/sqlc/cmd/sqlc@latest
 
+# COPY ../.env /home/vscode/app/webapp/.env
+
 WORKDIR /home/vscode
 
 # CMD ["sleep", "infinity"]

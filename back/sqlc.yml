@@ -17,7 +17,7 @@ sql:
     queries: "queries/sql/"
     schema: "graph/connect/data/schema.sql"
     database:
-      uri: "postgresql://uxowcfbh6uygzbphuykw:CKDdIlMUaivZ4v0KqoGZ@byrrlxg5ksvevfmecvht-postgresql.services.clever-cloud.com:7791/byrrlxg5ksvevfmecvht"
+      uri: "${POSTGRESQL_ADDON_URI}"
     gen:
       go:
         package: "queries"

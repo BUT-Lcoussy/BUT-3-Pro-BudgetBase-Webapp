@@ -22,6 +22,7 @@ front/*.local
 *.njsproj
 *.sln
 *.sw?
+.env
 
 back/*__debug_*
 core
