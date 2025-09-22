@@ -55,12 +55,13 @@ CREATE TABLE IF NOT EXISTS mission (
 );
 
 -- =======================
--- Table Mission-EJ (liaison N-N)
+-- Table Mission_EJ (liaison N-N)
 -- =======================
-CREATE TABLE IF NOT EXISTS mission-ej (
+CREATE TABLE IF NOT EXISTS mission_ej (
     mission_id BIGINT NOT NULL,
     ej_id BIGINT NOT NULL,
     PRIMARY KEY (mission_id, ej_id),
     CONSTRAINT fk_mission FOREIGN KEY (mission_id) REFERENCES mission(id) ON DELETE CASCADE,
     CONSTRAINT fk_ej FOREIGN KEY (ej_id) REFERENCES ej(id) ON DELETE CASCADE
 );
+
