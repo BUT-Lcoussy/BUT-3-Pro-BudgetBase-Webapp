@@ -15,6 +15,7 @@ If you are developing a production application, we recommend using TypeScript wi
 To run, create .env to the root folder of the project
 ```
 POSTGRESQL_ADDON_URI=postgres://uxowcfbh6uygzbphuykw:CKDdIlMUaivZ4v0KqoGZ@byrrlxg5ksvevfmecvht-postgresql.services.clever-cloud.com:7791/byrrlxg5ksvevfmecvht
+LINKER_DOMAIN_PORT=app-3774205f-8643-465d-bcb9-9704074c1fdd.cleverapps.io:16180
 ```
 
 To generate gRPC link process via proto file (in webapp/back folder) :

@@ -1,109 +1,3 @@
-// package routes
-
-// import (
-// 	"context"
-// 	"encoding/csv"
-// 	"log"
-// 	"net/http"
-// 	"workbench/budgetBase/rest/graph/connect"
-
-// 	pb "workbench/budgetBase/grpc"
-
-// 	"github.com/gin-gonic/gin"
-// 	"github.com/jackc/pgx/v5"
-// )
-
-// func Upload(r *gin.Engine) {
-// 	r.POST("/upload", func(c *gin.Context) {
-// 		typeOfFile := c.Query("type")
-// 		file, err := c.FormFile("file")
-
-// 		if err != nil {
-// 			log.Println("Erreur récupération fichier:", err)
-// 			c.JSON(http.StatusBadRequest, gin.H{"error": "No file uploaded", "details": err.Error()})
-// 			return
-// 		}
-
-// 		f, err := file.Open()
-// 		if err != nil {
-// 			log.Println("Erreur ouverture fichier:", err)
-// 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Cannot open file", "details": err.Error()})
-// 			return
-// 		}
-// 		defer f.Close()
-
-// 		reader := csv.NewReader(f)
-// 		reader.Comma = ';'
-// 		records, err := reader.ReadAll()
-// 		if err != nil {
-// 			log.Println("Erreur lecture CSV:", err)
-// 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Cannot read CSV", "details": err.Error()})
-// 			return
-// 		}
-
-// 		if len(records) < 2 {
-// 			log.Println("CSV vide ou sans données")
-// 			c.JSON(http.StatusBadRequest, gin.H{"error": "CSV must have headers and at least one row"})
-// 			return
-// 		}
-
-// 		// Appel vers gRPC pour traiter le CSV
-// 		client, err := pb.NewLinkProcessorClient(context.Background(), "localhost:50051")
-// 		if err != nil {
-// 			c.JSON(http.StatusInternalServerError, gin.H{"error": "gRPC client error"})
-// 			return
-// 		}
-
-// 		// Envoi du CSV via gRPC
-// 		req := &pb.LinkRequest{FileContent: file}
-// 		res, err := client.ProcessCSV(context.Background(), req)
-// 		if err != nil {
-// 			c.JSON(http.StatusInternalServerError, gin.H{"error": "gRPC error"})
-// 			return
-// 		}
-
-// 		// Réponse REST avec résultat du traitement
-// 		c.JSON(http.StatusOK, gin.H{"result": res.ResultJson})
-
-// 		headers := records[0]
-// 		rows := records[1:]
-
-// 		pool := connect.GetPool()
-// 		conn, err := pool.Acquire(c)
-// 		if err != nil {
-// 			log.Println("Erreur connexion PG:", err)
-// 			c.JSON(http.StatusInternalServerError, gin.H{"error": "DB connection failed", "details": err.Error()})
-// 			return
-// 		}
-// 		defer conn.Release()
-
-// 		copyCount, err := conn.Conn().CopyFrom(
-// 			c,
-// 			pgx.Identifier{typeOfFile},
-// 			headers,
-// 			pgx.CopyFromSlice(len(rows), func(i int) ([]any, error) {
-// 				record := rows[i]
-// 				values := make([]any, len(record))
-// 				for j, v := range record {
-// 					values[j] = v
-// 				}
-// 				return values, nil
-// 			}),
-// 		)
-// 		if err != nil {
-// 			log.Println("Erreur COPY:", err)
-// 			c.JSON(http.StatusInternalServerError, gin.H{"error": "COPY failed", "details": err.Error()})
-// 			return
-// 		}
-
-// 		log.Printf("%d lignes importées avec succès dans %s\n", copyCount, typeOfFile)
-// 		c.JSON(http.StatusOK, gin.H{
-// 			"message": "CSV imported successfully",
-// 			"rows":    copyCount,
-// 		})
-// 	})
-// }
-
 package routes
 
 import (
@@ -112,18 +6,37 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
+	"strings"
+	"unicode"
 
 	pb "workbench/budgetBase/grpc"
 	"workbench/budgetBase/rest/graph/connect"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5"
+	"golang.org/x/text/unicode/norm"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
 	"bytes"
 	"encoding/json"
 )
+
+func normalizeHeader(s string) string {
+	// enlever les accents
+	t := norm.NFD.String(s)
+	var b strings.Builder
+	for _, r := range t {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			b.WriteRune(unicode.ToLower(r))
+		} else if unicode.IsSpace(r) {
+			b.WriteRune('_')
+		}
+		// sinon ignore ponctuation
+	}
+	return b.String()
+}
 
 func Upload(r *gin.Engine) {
 	r.POST("/upload", func(c *gin.Context) {
@@ -200,7 +113,12 @@ func Upload(r *gin.Engine) {
 		}
 
 		// 3️⃣ Appel gRPC vers le microservice Python
-		conn, err := grpc.NewClient("localhost:50051", grpc.WithTransportCredentials(insecure.NewCredentials()))
+		link_domain_port := os.Getenv("LINKER_DOMAIN_PORT")
+		if link_domain_port == "" {
+			log.Fatal("LINKER_DOMAIN_PORT not set")
+		}
+
+		conn, err := grpc.NewClient(link_domain_port, grpc.WithTransportCredentials(insecure.NewCredentials()))
 		if err != nil {
 			log.Println("❌ cannot connect to grpc:", err)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "grpc connection failed"})
@@ -232,18 +150,30 @@ func Upload(r *gin.Engine) {
 		mr.Comma = ';'
 		missionsRecords, _ := mr.ReadAll()
 		if len(missionsRecords) > 1 {
-			cols := missionsRecords[0]
+			cols := make([]string, len(missionsRecords[0]))
+			for i, h := range missionsRecords[0] {
+				cols[i] = normalizeHeader(h)
+			}
+
 			rows := make([][]interface{}, 0, len(missionsRecords)-1)
 			for _, rec := range missionsRecords[1:] {
 				row := make([]interface{}, len(rec))
-				for i := range rec {
-					row[i] = rec[i]
+				for i, val := range rec {
+					s := val
+					// Si c'est la colonne liste_de_dates, transformer en PostgreSQL array
+					if cols[i] == "liste_de_dates" {
+						s = strings.Trim(s, "[]")          // enlever crochets
+						s = strings.ReplaceAll(s, "'", "") // enlever quotes
+						s = strings.ReplaceAll(s, " ", "") // enlever espaces
+						s = "{" + s + "}"                  // format PostgreSQL array
+					}
+					row[i] = s
 				}
 				rows = append(rows, row)
 			}
 			_, err = pool.CopyFrom(
 				context.Background(),
-				pgx.Identifier{"missions"},
+				pgx.Identifier{"budgetbase", "mission"},
 				cols,
 				pgx.CopyFromRows(rows),
 			)
@@ -257,18 +187,30 @@ func Upload(r *gin.Engine) {
 		er.Comma = ';'
 		ejRecords, _ := er.ReadAll()
 		if len(ejRecords) > 1 {
-			cols := ejRecords[0]
+			cols := make([]string, len(ejRecords[0]))
+			for i, h := range ejRecords[0] {
+				cols[i] = normalizeHeader(h)
+			}
+
 			rows := make([][]interface{}, 0, len(ejRecords)-1)
 			for _, rec := range ejRecords[1:] {
 				row := make([]interface{}, len(rec))
-				for i := range rec {
-					row[i] = rec[i]
+				for i, val := range rec {
+					s := val
+					// Si c'est la colonne liste_de_dates, transformer en PostgreSQL array
+					if cols[i] == "liste_de_dates" {
+						s = strings.Trim(s, "[]")          // enlever crochets
+						s = strings.ReplaceAll(s, "'", "") // enlever quotes
+						s = strings.ReplaceAll(s, " ", "") // enlever espaces
+						s = "{" + s + "}"                  // format PostgreSQL array
+					}
+					row[i] = s
 				}
 				rows = append(rows, row)
 			}
 			_, err = pool.CopyFrom(
 				context.Background(),
-				pgx.Identifier{"ej"},
+				pgx.Identifier{"budgetbase", "ej"},
 				cols,
 				pgx.CopyFromRows(rows),
 			)
@@ -281,12 +223,12 @@ func Upload(r *gin.Engine) {
 		if len(links) > 0 {
 			rows := make([][]interface{}, 0, len(links))
 			for _, l := range links {
-				rows = append(rows, []interface{}{l["num_mission"], l["num_ej"]})
+				rows = append(rows, []interface{}{l["mission_id"], l["ej_id"]})
 			}
 			_, err = pool.CopyFrom(
 				context.Background(),
-				pgx.Identifier{"mission_ej"},
-				[]string{"num_mission", "num_ej"},
+				pgx.Identifier{"budgetbase", "mission_ej"},
+				[]string{"mission_id", "ej_id"},
 				pgx.CopyFromRows(rows),
 			)
 			if err != nil {
