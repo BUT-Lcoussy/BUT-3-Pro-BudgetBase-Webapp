@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package linkprocessor;
+
+option go_package = "workbench/back/grpc;grpc";
+
+service LinkProcessor {
+  rpc ProcessLink (LinkRequest) returns (LinkResponse);
+}
+
+message LinkRequest {
+  bytes missions_file = 1;
+  bytes ej_file       = 2;
+}
+
+message LinkResponse {
+  bytes result_json = 1;
+}

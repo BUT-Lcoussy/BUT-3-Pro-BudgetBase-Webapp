@@ -44,17 +44,17 @@ func SetDB() {
 	log.Println("Schema executed successfully")
 
 	// Lecture et exécution du seed.sql
-	seedPath := "graph/connect/data/seed.sql"
-	seedContent, err := os.ReadFile(seedPath)
-	if err != nil {
-		log.Printf("warning: cannot read seed file %s: %v (skipping seed)", seedPath, err)
-		return
-	}
+	// seedPath := "graph/connect/data/seed.sql"
+	// seedContent, err := os.ReadFile(seedPath)
+	// if err != nil {
+	// 	log.Printf("warning: cannot read seed file %s: %v (skipping seed)", seedPath, err)
+	// 	return
+	// }
 
-	_, err = conn.Exec(context.Background(), string(seedContent))
-	if err != nil {
-		log.Fatalf("failed to execute seed.sql: %v", err)
-	}
+	// _, err = conn.Exec(context.Background(), string(seedContent))
+	// if err != nil {
+	// 	log.Fatalf("failed to execute seed.sql: %v", err)
+	// }
 
-	log.Println("Seed inserted successfully")
+	// log.Println("Seed inserted successfully")
 }

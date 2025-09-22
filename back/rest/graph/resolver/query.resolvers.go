@@ -3,7 +3,7 @@ package resolver
 import (
 	"context"
 	"strings"
-	"workbench/budgetBase/graph/model"
+	"workbench/budgetBase/rest/graph/model"
 )
 
 func (r *queryResolver) Users(ctx context.Context) ([]*model.User, error) {

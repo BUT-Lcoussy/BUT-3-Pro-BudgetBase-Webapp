@@ -1,8 +1,8 @@
 package resolver
 
 import (
-	"workbench/budgetBase/graph/exec"
-	"workbench/budgetBase/queries"
+	"workbench/budgetBase/rest/graph/exec"
+	"workbench/budgetBase/rest/queries"
 )
 
 //go:generate go run github.com/99designs/gqlgen generate

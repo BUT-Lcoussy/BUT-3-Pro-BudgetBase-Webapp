@@ -23,6 +23,6 @@ front/*.local
 *.sln
 *.sw?
 .env
-
+**.venv
 back/*__debug_*
 core

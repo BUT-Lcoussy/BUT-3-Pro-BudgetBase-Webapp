@@ -4,8 +4,8 @@ import (
 	"log"
 	"os"
 
-	"workbench/budgetBase/graph/connect"
-	"workbench/budgetBase/routes"
+	"workbench/budgetBase/rest/graph/connect"
+	"workbench/budgetBase/rest/routes"
 
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/gin-gonic/gin"

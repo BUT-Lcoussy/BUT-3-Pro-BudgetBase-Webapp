@@ -2,7 +2,7 @@ package resolver
 
 import (
 	"context"
-	"workbench/budgetBase/graph/model"
+	"workbench/budgetBase/rest/graph/model"
 )
 
 // Organizer is the resolver for the organizer field.

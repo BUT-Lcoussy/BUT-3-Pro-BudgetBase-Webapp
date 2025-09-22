@@ -8,7 +8,7 @@ FROM mcr.microsoft.com/vscode/devcontainers/base:0-alpine-${VARIANT}
 
 # ** [Optional] Uncomment this section to install additional packages. **
 RUN apk update \
-     && apk add --no-cache zsh git npm git-zsh-completion gcompat
+     && apk add --no-cache zsh git npm git-zsh-completion gcompat protobuf
 
 ARG GO_VERSION=1.25.0
 RUN curl -L https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz | tar -C /usr/local -xz
