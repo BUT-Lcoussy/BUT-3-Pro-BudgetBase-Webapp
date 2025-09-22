@@ -9,36 +9,53 @@ export default function FileUpload() {
   const [tables, setTables] = useState([]);
 
   const onDrop = (acceptedFiles) => {
-    acceptedFiles.forEach(async (file) => {
-      if (file.name.endsWith(".csv")) {
-        const formData = new FormData();
-        formData.append("file", file);
+    const formData = new FormData();
 
-        try {
-          const response = await fetch("http://localhost:8080/upload", {
-            method: "POST",
-            body: formData,
-          });
-
-          if (!response.ok) {
-            throw new Error("Erreur lors de l'upload");
-          }
-
-          const result = await response.json();
-          console.log("Données reçues du backend :", result);
-
-          setTables((prev) => [
-            ...prev,
-            { name: file.name, data: result.data },
-          ]);
-        } catch (err) {
-          console.error(err);
-          alert("⚠️ Impossible d’envoyer le fichier au backend");
-        }
-      } else {
+    // Trier les fichiers et les ajouter au FormData
+    acceptedFiles.forEach((file) => {
+      if (!file.name.toLowerCase().endsWith(".csv")) {
         alert("⚠️ Seuls les fichiers CSV sont acceptés.");
+        return;
+      }
+
+      if (file.name.toLowerCase().includes("ej")) {
+        formData.append("ej", file);
+      } else {
+        formData.append("missions", file);
       }
     });
+
+    // S’il n’y a aucun fichier valide, on ne fait rien
+    if (formData.has("missions") === false && formData.has("ej") === false) {
+      return;
+    }
+
+    // 🔹 Un seul fetch pour tous les fichiers
+    fetch("http://localhost:8080/upload", {
+      method: "POST",
+      body: formData,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Erreur lors de l'upload");
+
+        const result = await response.json();
+        console.log("Données reçues du backend :", result);
+
+        // Ajouter les fichiers et leur résultat dans l'état
+        const newTables = [];
+        if (formData.has("missions")) {
+          newTables.push({ name: "missions.csv", data: result.links || result.data });
+        }
+        if (formData.has("ej")) {
+          newTables.push({ name: "ej.csv", data: result.links || result.data });
+        }
+
+        setTables((prev) => [...prev, ...newTables]);
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("⚠️ Impossible d’envoyer les fichiers au backend");
+      });
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });

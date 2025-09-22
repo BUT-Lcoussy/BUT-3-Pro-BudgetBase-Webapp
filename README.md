@@ -16,3 +16,8 @@ To run, create .env to the root folder of the project
 ```
 POSTGRESQL_ADDON_URI=postgres://uxowcfbh6uygzbphuykw:CKDdIlMUaivZ4v0KqoGZ@byrrlxg5ksvevfmecvht-postgresql.services.clever-cloud.com:7791/byrrlxg5ksvevfmecvht
 ```
+
+To generate gRPC link process via proto file (in webapp/back folder) :
+```bash
+protoc -I proto --go_out=./grpc/ --go-grpc_out=./grpc/ --go_opt=paths=source_relative --go-grpc_opt=paths=source_relative link_process.proto
+```

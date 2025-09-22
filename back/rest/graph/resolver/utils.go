@@ -1,8 +1,8 @@
 package resolver
 
 import (
-	"workbench/budgetBase/graph/model"
-	"workbench/budgetBase/queries"
+	"workbench/budgetBase/rest/graph/model"
+	"workbench/budgetBase/rest/queries"
 )
 
 func sqlcEventToGraphEvent(e queries.Event) *model.Event {

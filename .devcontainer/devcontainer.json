@@ -55,7 +55,8 @@
                 "vscode.vite": {},                           
                 "formulahendry.auto-rename-tag": {},         
                 "formulahendry.auto-close-tag": {},          
-                "xabikos.ReactSnippets": {}               
+                "zxh404.vscode-proto3": {},          
+                "xabikos.ReactSnippets": {}
             },
             "settings": {
                 "terminal.integrated.profiles.linux": {

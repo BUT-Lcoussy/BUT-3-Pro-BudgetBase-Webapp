@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"workbench/budgetBase/queries"
+	"workbench/budgetBase/rest/queries"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )

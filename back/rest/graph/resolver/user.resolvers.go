@@ -2,7 +2,7 @@ package resolver
 
 import (
 	"context"
-	"workbench/budgetBase/graph/model"
+	"workbench/budgetBase/rest/graph/model"
 )
 
 // OrganizedEvents is the resolver for the organizedEvents field.
