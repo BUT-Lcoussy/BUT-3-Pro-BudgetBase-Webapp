@@ -2,81 +2,114 @@ import React, { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import "./App.css";
 
-// Petite icône "fichier" avec unicode 📄
+// Petite icône "fichier"
 const FileIcon = () => <span className="icon">📄</span>;
 
 export default function FileUpload() {
   const [files, setFiles] = useState([]);
   const [tables, setTables] = useState([]);
 
-  const onDrop = (acceptedFiles) => {
-    setFiles((prevFiles) => [...prevFiles, ...acceptedFiles]);
+  // === GESTION DU DROP ===
+  const onDrop = async (acceptedFiles) => {
+    // Filtrer uniquement les CSV
+    const csvFiles = acceptedFiles.filter((file) =>
+      file.name.toLowerCase().endsWith(".csv")
+    );
+
+    if (csvFiles.length !== acceptedFiles.length) {
+      alert("⚠️ Seuls les fichiers CSV sont autorisés.");
+    }
+
+    if (csvFiles.length === 0) return;
+
+    setFiles((prevFiles) => [...prevFiles, ...csvFiles]);
+
+    // Création du FormData pour upload
+    const formData = new FormData();
+    csvFiles.forEach((file) => {
+      if (file.name.toLowerCase().includes("ej")) {
+        formData.append("ej", file);
+      } else {
+        formData.append("mission", file);
+      }
+    });
+
+    try {
+      const response = await fetch("http://localhost:8080/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error("Erreur lors de l’upload");
+      const result = await response.json();
+      console.log("✅ Upload réussi :", result);
+    } catch (err) {
+      console.error(err);
+      alert("⚠️ Impossible d’envoyer les fichiers au backend");
+    }
   };
 
-  const handleAnalyze = () => {
+  // === BOUTON ANALYSER ===
+  const handleAnalyze = async () => {
     if (files.length === 0) {
       alert("⚠️ Aucun fichier sélectionné.");
       return;
     }
 
-    const formData = new FormData();
-    files.forEach((file) => {
-      if (file.name.toLowerCase().includes("ej")) {
-        formData.append("ej", file);
-      } else {
-        formData.append("missions", file);
+    try {
+      const response = await fetch("http://localhost:8080/categorize");
+      if (!response.ok) throw new Error("Erreur lors de l’analyse");
+
+      const result = await response.json();
+      console.log("📊 Résultats de l’analyse :", result);
+
+      const newTables = [];
+
+      // Décodage Base64 → CSV
+      if (result.mission_file_with_category) {
+        const missionCsv = atob(result.mission_file_with_category);
+        newTables.push({
+          name: "Mission avec catégories",
+          data: parseCsv(missionCsv),
+        });
       }
-    });
+      if (result.ej_file_with_category) {
+        const ejCsv = atob(result.ej_file_with_category);
+        newTables.push({
+          name: "EJ avec catégories",
+          data: parseCsv(ejCsv),
+        });
+      }
 
-    fetch("http://localhost:8080/upload", {
-      method: "POST",
-      body: formData,
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Erreur lors de l'upload");
+      setTables(newTables);
+    } catch (err) {
+      console.error(err);
+      alert("⚠️ Erreur lors de l’analyse");
+    }
+  };
 
-        const result = await response.json();
-        console.log("Données reçues du backend :", result);
-
-        // Exemple : le backend renvoie { data: [ ... ] }
-        const newTables = [];
-        if (result.data) {
-          newTables.push({
-            name: "Résultats",
-            data: result.data,
-            summary: computeSummary(result.data),
-          });
-        }
-
-        setTables(newTables);
-      })
-      .catch((err) => {
-        console.error(err);
-        alert("⚠️ Impossible d’envoyer les fichiers au backend");
+  // === PARSEUR CSV SIMPLE ===
+  const parseCsv = (csvString) => {
+    const [headerLine, ...lines] = csvString.trim().split("\n");
+    const headers = headerLine.split(";").map((h) => h.trim());
+    return lines.map((line) => {
+      const values = line.split(";");
+      const row = {};
+      headers.forEach((h, i) => {
+        row[h] = values[i] || "";
       });
-  };
-
-  // === Fonction qui fait le total par Predicted_Categorie ===
-  const computeSummary = (rows) => {
-    const summary = {};
-    rows.forEach((row) => {
-      const categorie = row["Predicted_Categorie"] || "Non défini";
-      const montant = parseFloat(
-        String(row["MontantAE"] || "0").replace(",", ".")
-      );
-      if (!isNaN(montant)) {
-        summary[categorie] = (summary[categorie] || 0) + montant;
-      }
+      return row;
     });
-
-    // Transforme en tableau exploitable
-    return Object.entries(summary).map(([categorie, total]) => ({
-      Predicted_Categorie: categorie,
-      Total_MontantAE: total.toFixed(2),
-    }));
   };
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
+  // Dropzone acceptant uniquement les CSV
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      "text/csv": [".csv"],
+    },
+    multiple: true,
+  });
 
   return (
     <div className="page-wrapper">
@@ -86,15 +119,15 @@ export default function FileUpload() {
         <FileIcon />
         <p className={isDragActive ? "active" : ""}>
           {isDragActive
-            ? "Déposez vos fichiers ici..."
-            : "Glissez-déposez vos fichiers CSV/XLSX ou cliquez pour sélectionner"}
+            ? "Déposez vos fichiers CSV ici..."
+            : "Glissez-déposez vos fichiers CSV ou cliquez pour sélectionner"}
         </p>
       </div>
 
       {/* Liste des fichiers sélectionnés */}
       {files.length > 0 && (
         <div className="file-list">
-          <h3>Fichiers prêts à être analysés :</h3>
+          <h3>Fichiers prêts :</h3>
           <ul>
             {files.map((file, idx) => (
               <li key={idx}>{file.name}</li>
@@ -109,7 +142,6 @@ export default function FileUpload() {
         <div key={idx} className="table-container-wrapper">
           <div className="table-container">
             <h2>{table.name}</h2>
-            {/* Tableau complet */}
             <table>
               <thead>
                 <tr>
@@ -124,25 +156,6 @@ export default function FileUpload() {
                     {Object.values(row).map((value, j) => (
                       <td key={j}>{String(value)}</td>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {/* Tableau de synthèse */}
-            <h2>📊 Synthèse par catégorie</h2>
-            <table>
-              <thead>
-                <tr>
-                  <th>Predicted_Categorie</th>
-                  <th>Total MontantAE</th>
-                </tr>
-              </thead>
-              <tbody>
-                {table.summary.map((row, i) => (
-                  <tr key={i}>
-                    <td>{row.Predicted_Categorie}</td>
-                    <td>{row.Total_MontantAE}</td>
                   </tr>
                 ))}
               </tbody>
