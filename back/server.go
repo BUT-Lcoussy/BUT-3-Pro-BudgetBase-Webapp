@@ -4,10 +4,9 @@ import (
 	"log"
 	"os"
 
-	"workbench/budgetBase/rest/graph/connect"
+	"workbench/budgetBase/rest/connect"
 	"workbench/budgetBase/rest/routes"
 
-	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/gin-gonic/gin"
 )
 
@@ -23,23 +22,6 @@ func main() {
 	connect.SetDB()
 	connect.InitDBPool()
 
-	// resolver := &resolver.Resolver{
-	// 	Queries: connect.GetQueries(),
-	// }
-
-	// srv := handler.New(exec.NewExecutableSchema(exec.Config{Resolvers: resolver}))
-
-	// srv.AddTransport(transport.Options{})
-	// srv.AddTransport(transport.GET{})
-	// srv.AddTransport(transport.POST{})
-
-	// srv.SetQueryCache(lru.New[*ast.QueryDocument](1000))
-
-	// srv.Use(extension.Introspection{})
-	// srv.Use(extension.AutomaticPersistedQuery{
-	// 	Cache: lru.New[string](100),
-	// })
-
 	r := gin.Default()
 
 	// CORS pour le frontend
@@ -54,10 +36,9 @@ func main() {
 		c.Next()
 	})
 
-	routes.Upload(r)
-
-	r.Any("/", gin.WrapH(playground.Handler("GraphQL playground", "/query")))
-	// r.Any("/query", gin.WrapH(srv))
+	// routes
+	r.POST("/upload", routes.Upload)
+	r.GET("/categorize", routes.Categorize)
 
 	log.Printf("Server run on http://localhost:%s/", port)
 	if err := r.Run(":" + port); err != nil {

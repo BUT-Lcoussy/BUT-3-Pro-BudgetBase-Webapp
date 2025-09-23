@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package categorizationprocessor;
+
+option go_package = "workbench/budgetBase/grpc;grpc";
+
+service CategorizationProcess {
+  rpc ProcessCategorization (CategorizationRequest) returns (CategorizationResponse);
+}
+
+message CategorizationRequest {
+  bytes mission_file = 1;
+  bytes ej_file       = 2;
+}
+
+message CategorizationResponse {
+  bytes mission_file_with_category = 1;
+  bytes ej_file_with_category = 2;
+}

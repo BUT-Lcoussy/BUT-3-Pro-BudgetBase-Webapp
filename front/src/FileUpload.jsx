@@ -21,7 +21,7 @@ export default function FileUpload() {
       if (file.name.toLowerCase().includes("ej")) {
         formData.append("ej", file);
       } else {
-        formData.append("missions", file);
+        formData.append("mission", file);
       }
     });
 
@@ -43,8 +43,8 @@ export default function FileUpload() {
 
         // Ajouter les fichiers et leur résultat dans l'état
         const newTables = [];
-        if (formData.has("missions")) {
-          newTables.push({ name: "missions.csv", data: result.links || result.data });
+        if (formData.has("mission")) {
+          newTables.push({ name: "mission.csv", data: result.links || result.data });
         }
         if (formData.has("ej")) {
           newTables.push({ name: "ej.csv", data: result.links || result.data });
