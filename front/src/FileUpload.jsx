@@ -2,22 +2,31 @@ import React, { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import "./App.css";
 
-// Petite icône "fichier" avec unicode 📄
+// Petite icône "fichier"
 const FileIcon = () => <span className="icon">📄</span>;
 
 export default function FileUpload() {
+  const [files, setFiles] = useState([]);
   const [tables, setTables] = useState([]);
 
-  const onDrop = (acceptedFiles) => {
+  // === GESTION DU DROP ===
+  const onDrop = async (acceptedFiles) => {
+    // Filtrer uniquement les CSV
+    const csvFiles = acceptedFiles.filter((file) =>
+      file.name.toLowerCase().endsWith(".csv")
+    );
+
+    if (csvFiles.length !== acceptedFiles.length) {
+      alert("⚠️ Seuls les fichiers CSV sont autorisés.");
+    }
+
+    if (csvFiles.length === 0) return;
+
+    setFiles((prevFiles) => [...prevFiles, ...csvFiles]);
+
+    // Création du FormData pour upload
     const formData = new FormData();
-
-    // Trier les fichiers et les ajouter au FormData
-    acceptedFiles.forEach((file) => {
-      if (!file.name.toLowerCase().endsWith(".csv")) {
-        alert("⚠️ Seuls les fichiers CSV sont acceptés.");
-        return;
-      }
-
+    csvFiles.forEach((file) => {
       if (file.name.toLowerCase().includes("ej")) {
         formData.append("ej", file);
       } else {
@@ -25,40 +34,89 @@ export default function FileUpload() {
       }
     });
 
-    // S’il n’y a aucun fichier valide, on ne fait rien
-    if (formData.has("missions") === false && formData.has("ej") === false) {
+    try {
+      const response = await fetch("http://localhost:8080/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error("Erreur lors de l’upload");
+      const result = await response.json();
+      console.log("✅ Upload réussi :", result);
+    } catch (err) {
+      console.error(err);
+      alert("⚠️ Impossible d’envoyer les fichiers au backend");
+    }
+  };
+
+  // === BOUTON ANALYSER ===
+  const handleAnalyze = async () => {
+    if (files.length === 0) {
+      alert("⚠️ Aucun fichier sélectionné.");
       return;
     }
 
-    // 🔹 Un seul fetch pour tous les fichiers
-    fetch("http://localhost:8080/upload", {
-      method: "POST",
-      body: formData,
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Erreur lors de l'upload");
+    try {
+      const response = await fetch("http://localhost:8080/categorize");
+      if (!response.ok) throw new Error("Erreur lors de l’analyse");
 
-        const result = await response.json();
-        console.log("Données reçues du backend :", result);
+      const result = await response.json();
+      console.log("📊 Résultats de l’analyse :", result);
 
-        // Ajouter les fichiers et leur résultat dans l'état
-        const newTables = [];
-        if (formData.has("mission")) {
-          newTables.push({ name: "mission.csv", data: result.links || result.data });
-        }
-        if (formData.has("ej")) {
-          newTables.push({ name: "ej.csv", data: result.links || result.data });
-        }
+      // Ajouter les fichiers et leur résultat dans l'état
+      const newTables = [];
+      if (formData.has("mission")) {
+        newTables.push({ name: "mission.csv", data: result.links || result.data });
+      }
+      if (formData.has("ej")) {
+        newTables.push({ name: "ej.csv", data: result.links || result.data });
+      }
 
-        setTables((prev) => [...prev, ...newTables]);
-      })
-      .catch((err) => {
-        console.error(err);
-        alert("⚠️ Impossible d’envoyer les fichiers au backend");
-      });
+      // Décodage Base64 → CSV
+      if (result.mission_file_with_category) {
+        const missionCsv = atob(result.mission_file_with_category);
+        newTables.push({
+          name: "Mission avec catégories",
+          data: parseCsv(missionCsv),
+        });
+      }
+      if (result.ej_file_with_category) {
+        const ejCsv = atob(result.ej_file_with_category);
+        newTables.push({
+          name: "EJ avec catégories",
+          data: parseCsv(ejCsv),
+        });
+      }
+
+      setTables(newTables);
+    } catch (err) {
+      console.error(err);
+      alert("⚠️ Erreur lors de l’analyse");
+    }
   };
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
+  // === PARSEUR CSV SIMPLE ===
+  const parseCsv = (csvString) => {
+    const [headerLine, ...lines] = csvString.trim().split("\n");
+    const headers = headerLine.split(";").map((h) => h.trim());
+    return lines.map((line) => {
+      const values = line.split(";");
+      const row = {};
+      headers.forEach((h, i) => {
+        row[h] = values[i] || "";
+      });
+      return row;
+    });
+  };
+
+  // Dropzone acceptant uniquement les CSV
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      "text/csv": [".csv"],
+    },
+    multiple: true,
+  });
 
   return (
     <div className="page-wrapper">
@@ -69,9 +127,22 @@ export default function FileUpload() {
         <p className={isDragActive ? "active" : ""}>
           {isDragActive
             ? "Déposez vos fichiers CSV ici..."
-            : "Glissez-déposez des fichiers CSV ou cliquez pour les sélectionner"}
+            : "Glissez-déposez vos fichiers CSV ou cliquez pour sélectionner"}
         </p>
       </div>
+
+      {/* Liste des fichiers sélectionnés */}
+      {files.length > 0 && (
+        <div className="file-list">
+          <h3>Fichiers prêts :</h3>
+          <ul>
+            {files.map((file, idx) => (
+              <li key={idx}>{file.name}</li>
+            ))}
+          </ul>
+          <button onClick={handleAnalyze}>Analyser</button>
+        </div>
+      )}
 
       {/* Affichage des tableaux */}
       {tables.map((table, idx) => (
