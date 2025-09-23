@@ -23,7 +23,7 @@ const (
 
 type LinkRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	MissionsFile  []byte                 `protobuf:"bytes,1,opt,name=missions_file,json=missionsFile,proto3" json:"missions_file,omitempty"`
+	MissionFile   []byte                 `protobuf:"bytes,1,opt,name=mission_file,json=missionFile,proto3" json:"mission_file,omitempty"`
 	EjFile        []byte                 `protobuf:"bytes,2,opt,name=ej_file,json=ejFile,proto3" json:"ej_file,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -59,9 +59,9 @@ func (*LinkRequest) Descriptor() ([]byte, []int) {
 	return file_link_process_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *LinkRequest) GetMissionsFile() []byte {
+func (x *LinkRequest) GetMissionFile() []byte {
 	if x != nil {
-		return x.MissionsFile
+		return x.MissionFile
 	}
 	return nil
 }
@@ -121,15 +121,15 @@ var File_link_process_proto protoreflect.FileDescriptor
 
 const file_link_process_proto_rawDesc = "" +
 	"\n" +
-	"\x12link_process.proto\x12\rlinkprocessor\"K\n" +
-	"\vLinkRequest\x12#\n" +
-	"\rmissions_file\x18\x01 \x01(\fR\fmissionsFile\x12\x17\n" +
+	"\x12link_process.proto\x12\rlinkprocessor\"I\n" +
+	"\vLinkRequest\x12!\n" +
+	"\fmission_file\x18\x01 \x01(\fR\vmissionFile\x12\x17\n" +
 	"\aej_file\x18\x02 \x01(\fR\x06ejFile\"/\n" +
 	"\fLinkResponse\x12\x1f\n" +
 	"\vresult_json\x18\x01 \x01(\fR\n" +
 	"resultJson2W\n" +
 	"\rLinkProcessor\x12F\n" +
-	"\vProcessLink\x12\x1a.linkprocessor.LinkRequest\x1a\x1b.linkprocessor.LinkResponseB\x1aZ\x18workbench/back/grpc;grpcb\x06proto3"
+	"\vProcessLink\x12\x1a.linkprocessor.LinkRequest\x1a\x1b.linkprocessor.LinkResponseB Z\x1eworkbench/budgetBase/grpc;grpcb\x06proto3"
 
 var (
 	file_link_process_proto_rawDescOnce sync.Once

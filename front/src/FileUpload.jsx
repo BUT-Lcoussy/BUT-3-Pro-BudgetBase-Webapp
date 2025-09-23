@@ -63,7 +63,14 @@ export default function FileUpload() {
       const result = await response.json();
       console.log("📊 Résultats de l’analyse :", result);
 
+      // Ajouter les fichiers et leur résultat dans l'état
       const newTables = [];
+      if (formData.has("mission")) {
+        newTables.push({ name: "mission.csv", data: result.links || result.data });
+      }
+      if (formData.has("ej")) {
+        newTables.push({ name: "ej.csv", data: result.links || result.data });
+      }
 
       // Décodage Base64 → CSV
       if (result.mission_file_with_category) {

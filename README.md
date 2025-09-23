@@ -18,7 +18,7 @@ POSTGRESQL_ADDON_URI=postgres://uxowcfbh6uygzbphuykw:CKDdIlMUaivZ4v0KqoGZ@byrrlx
 LINKER_DOMAIN_PORT=app-3774205f-8643-465d-bcb9-9704074c1fdd.cleverapps.io:16180
 ```
 
-To generate gRPC link process via proto file (in webapp/back folder) :
+To generate gRPC processes via proto file (in webapp/back folder) :
 ```bash
-protoc -I proto --go_out=./grpc/ --go-grpc_out=./grpc/ --go_opt=paths=source_relative --go-grpc_opt=paths=source_relative link_process.proto
+protoc -I proto --go_out=./grpc/ --go-grpc_out=./grpc/ --go_opt=paths=source_relative --go-grpc_opt=paths=source_relative link_process.proto && protoc -I proto --go_out=./grpc/ --go-grpc_out=./grpc/ --go_opt=paths=source_relative --go-grpc_opt=paths=source_relative categorization_process.proto
 ```
