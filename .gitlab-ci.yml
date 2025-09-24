@@ -1,0 +1,24 @@
+Deploy:
+  stage: deploy
+
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 0
+
+  image:
+    name: clevercloud/clever-tools:latest
+    entrypoint: ["/bin/sh", "-c"]
+
+  tags:
+    - docker
+  script:
+    - clever login --token ${CLEVER_TOKEN} --secret ${CLEVER_SECRET}
+    - clever link -o ${ORGANISATION_ID} ${APP_ID}
+    - clever env set APP_ENV "prod"
+    - clever env set CC_DOCKER_BUILDX "true"
+    - clever env set CC_DOCKER_EXPOSED_HTTP_PORT "8080"
+    - clever env set DOCKER_BUILDKIT "1"
+    - clever deploy -f
+
+  only:
+    - main

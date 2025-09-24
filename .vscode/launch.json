@@ -6,10 +6,11 @@
       "type": "go",
       "request": "launch",
       "mode": "auto",
-      "program": "${workspaceFolder}/back/server.go",
+      "program": "${workspaceFolder}/back",
       "args": [],
       "env": {
         "GO111MODULE": "on",
+        "APP_ENV": "dev"
         // "GOTOOLCHAIN": "auto",
         // "PATH": "/home/vscode/go/bin:${env:PATH}"
       }

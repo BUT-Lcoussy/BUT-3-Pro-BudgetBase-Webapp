@@ -40,6 +40,11 @@ func main() {
 	r.POST("/upload", routes.Upload)
 	r.GET("/categorize", routes.Categorize)
 
+	env := os.Getenv("APP_ENV")
+	if env != "prod" {
+		SetupStatic(r)
+	}
+
 	log.Printf("Server run on http://localhost:%s/", port)
 	if err := r.Run(":" + port); err != nil {
 		log.Fatal("can't start server:", err)

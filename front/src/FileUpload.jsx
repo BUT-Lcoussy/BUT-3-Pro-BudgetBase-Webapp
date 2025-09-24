@@ -66,10 +66,10 @@ export default function FileUpload() {
 
   // === BOUTON ANALYSER ===
   const handleAnalyze = async () => {
-    if (files.length === 0) {
-      alert("⚠️ Aucun fichier sélectionné.");
-      return;
-    }
+    // if (files.length === 0) {
+    //   alert("⚠️ Aucun fichier sélectionné.");
+    //   return;
+    // }
 
     try {
       const response = await fetch("http://localhost:8080/categorize");
