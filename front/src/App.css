@@ -149,3 +149,17 @@ body {
   font-size: 18px;
   color: #007bff;
 }
+
+.notification {
+  margin: 10px 0;
+  padding: 10px 15px;
+  border-radius: 6px;
+  background-color: #d4edda;
+  color: #155724;
+  font-weight: bold;
+  text-align: center;
+}
+.analyze-btn-wrapper {
+  margin-top: 15px;
+  text-align: center;
+}
