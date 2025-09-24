@@ -5,9 +5,20 @@ import "./App.css";
 // Petite icône "fichier"
 const FileIcon = () => <span className="icon">📄</span>;
 
+// Fonction robuste pour décoder du Base64 → UTF-8
+const decodeBase64ToText = (b64) => {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder("utf-8").decode(bytes);
+};
+
 export default function FileUpload() {
   const [files, setFiles] = useState([]);
   const [tables, setTables] = useState([]);
+  const [notification, setNotification] = useState(null);
 
   // === GESTION DU DROP ===
   const onDrop = async (acceptedFiles) => {
@@ -43,6 +54,10 @@ export default function FileUpload() {
       if (!response.ok) throw new Error("Erreur lors de l’upload");
       const result = await response.json();
       console.log("✅ Upload réussi :", result);
+
+      // Afficher notification succès
+      setNotification("✅ Fichiers importés avec succès !");
+      setTimeout(() => setNotification(null), 3000);
     } catch (err) {
       console.error(err);
       alert("⚠️ Impossible d’envoyer les fichiers au backend");
@@ -63,25 +78,18 @@ export default function FileUpload() {
       const result = await response.json();
       console.log("📊 Résultats de l’analyse :", result);
 
-      // Ajouter les fichiers et leur résultat dans l'état
       const newTables = [];
-      if (formData.has("mission")) {
-        newTables.push({ name: "mission.csv", data: result.links || result.data });
-      }
-      if (formData.has("ej")) {
-        newTables.push({ name: "ej.csv", data: result.links || result.data });
-      }
 
       // Décodage Base64 → CSV
       if (result.mission_file_with_category) {
-        const missionCsv = atob(result.mission_file_with_category);
+        const missionCsv = decodeBase64ToText(result.mission_file_with_category);
         newTables.push({
           name: "Mission avec catégories",
           data: parseCsv(missionCsv),
         });
       }
       if (result.ej_file_with_category) {
-        const ejCsv = atob(result.ej_file_with_category);
+        const ejCsv = decodeBase64ToText(result.ej_file_with_category);
         newTables.push({
           name: "EJ avec catégories",
           data: parseCsv(ejCsv),
@@ -131,6 +139,9 @@ export default function FileUpload() {
         </p>
       </div>
 
+      {/* Notification */}
+      {notification && <div className="notification">{notification}</div>}
+
       {/* Liste des fichiers sélectionnés */}
       {files.length > 0 && (
         <div className="file-list">
@@ -140,9 +151,13 @@ export default function FileUpload() {
               <li key={idx}>{file.name}</li>
             ))}
           </ul>
-          <button onClick={handleAnalyze}>Analyser</button>
         </div>
       )}
+
+      {/* Bouton toujours visible */}
+      <div className="analyze-btn-wrapper">
+        <button onClick={handleAnalyze}>Analyser</button>
+      </div>
 
       {/* Affichage des tableaux */}
       {tables.map((table, idx) => (
