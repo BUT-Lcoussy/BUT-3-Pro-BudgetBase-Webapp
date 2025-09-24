@@ -1,7 +1,7 @@
 // module forge.iut-larochelle.fr/lcoussy/gqlgen
 module workbench/budgetBase
 
-go 1.25.0
+go 1.25
 
 require (
 	github.com/gin-gonic/gin v1.10.1
