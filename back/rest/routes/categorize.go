@@ -42,7 +42,7 @@ func Categorize(c *gin.Context) {
 	}
 	defer conn.Close()
 
-	missionBufWithCategories, ejBufWithCategories, err := grpcClient.RequestCategorizationProcess(conn, c, missionBuf, ejBuf)
+	categoriesWithSum, err := grpcClient.RequestCategorizationProcess(conn, c, missionBuf, ejBuf)
 
 	if err != nil {
 		log.Println("❌ cannot request grpc:", err)
@@ -50,11 +50,9 @@ func Categorize(c *gin.Context) {
 		return
 	}
 
-	missionB64 := base64.StdEncoding.EncodeToString(missionBufWithCategories)
-	ejB64 := base64.StdEncoding.EncodeToString(ejBufWithCategories)
+	categoriesB64 := base64.StdEncoding.EncodeToString(categoriesWithSum)
 
 	c.JSON(http.StatusOK, gin.H{
-		"mission_file_with_category": missionB64,
-		"ej_file_with_category":      ejB64,
+		"categories_with_sum": categoriesB64,
 	})
 }

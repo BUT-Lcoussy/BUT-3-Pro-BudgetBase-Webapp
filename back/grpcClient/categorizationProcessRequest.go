@@ -11,7 +11,7 @@ import (
 	grpc "google.golang.org/grpc"
 )
 
-func RequestCategorizationProcess(conn *grpc.ClientConn, c *gin.Context, missionBuf []byte, ejBuf []byte) ([]byte, []byte, error) {
+func RequestCategorizationProcess(conn *grpc.ClientConn, c *gin.Context, missionBuf []byte, ejBuf []byte) ([]byte, error) {
 	client := pb.NewCategorizationProcessClient(conn)
 	resp, err := client.ProcessCategorization(context.Background(), &pb.CategorizationRequest{
 		MissionFile: missionBuf,
@@ -20,8 +20,8 @@ func RequestCategorizationProcess(conn *grpc.ClientConn, c *gin.Context, mission
 	if err != nil {
 		log.Println("❌ grpc call failed:", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "grpc call failed"})
-		return nil, nil, err
+		return nil, err
 	}
 
-	return resp.MissionFileWithCategory, resp.EjFileWithCategory, nil
+	return resp.CategoriesWithSum, nil
 }

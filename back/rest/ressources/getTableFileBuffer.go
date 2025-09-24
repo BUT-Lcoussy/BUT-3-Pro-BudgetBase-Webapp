@@ -15,7 +15,7 @@ import (
 func ReadTableCSV(table string) ([]byte, error) {
 	pool := connect.GetPool()
 
-	rows, err := pool.Query(context.Background(), "SELECT * FROM "+table)
+	rows, err := pool.Query(context.Background(), "SELECT * FROM budgetbase."+table)
 	if err != nil {
 		return nil, err
 	}

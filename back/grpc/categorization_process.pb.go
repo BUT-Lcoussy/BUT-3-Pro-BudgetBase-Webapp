@@ -74,11 +74,10 @@ func (x *CategorizationRequest) GetEjFile() []byte {
 }
 
 type CategorizationResponse struct {
-	state                   protoimpl.MessageState `protogen:"open.v1"`
-	MissionFileWithCategory []byte                 `protobuf:"bytes,1,opt,name=mission_file_with_category,json=missionFileWithCategory,proto3" json:"mission_file_with_category,omitempty"`
-	EjFileWithCategory      []byte                 `protobuf:"bytes,2,opt,name=ej_file_with_category,json=ejFileWithCategory,proto3" json:"ej_file_with_category,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	CategoriesWithSum []byte                 `protobuf:"bytes,1,opt,name=categories_with_sum,json=categoriesWithSum,proto3" json:"categories_with_sum,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CategorizationResponse) Reset() {
@@ -111,16 +110,9 @@ func (*CategorizationResponse) Descriptor() ([]byte, []int) {
 	return file_categorization_process_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *CategorizationResponse) GetMissionFileWithCategory() []byte {
+func (x *CategorizationResponse) GetCategoriesWithSum() []byte {
 	if x != nil {
-		return x.MissionFileWithCategory
-	}
-	return nil
-}
-
-func (x *CategorizationResponse) GetEjFileWithCategory() []byte {
-	if x != nil {
-		return x.EjFileWithCategory
+		return x.CategoriesWithSum
 	}
 	return nil
 }
@@ -132,10 +124,9 @@ const file_categorization_process_proto_rawDesc = "" +
 	"\x1ccategorization_process.proto\x12\x17categorizationprocessor\"S\n" +
 	"\x15CategorizationRequest\x12!\n" +
 	"\fmission_file\x18\x01 \x01(\fR\vmissionFile\x12\x17\n" +
-	"\aej_file\x18\x02 \x01(\fR\x06ejFile\"\x88\x01\n" +
-	"\x16CategorizationResponse\x12;\n" +
-	"\x1amission_file_with_category\x18\x01 \x01(\fR\x17missionFileWithCategory\x121\n" +
-	"\x15ej_file_with_category\x18\x02 \x01(\fR\x12ejFileWithCategory2\x91\x01\n" +
+	"\aej_file\x18\x02 \x01(\fR\x06ejFile\"H\n" +
+	"\x16CategorizationResponse\x12.\n" +
+	"\x13categories_with_sum\x18\x01 \x01(\fR\x11categoriesWithSum2\x91\x01\n" +
 	"\x15CategorizationProcess\x12x\n" +
 	"\x15ProcessCategorization\x12..categorizationprocessor.CategorizationRequest\x1a/.categorizationprocessor.CategorizationResponseB Z\x1eworkbench/budgetBase/grpc;grpcb\x06proto3"
 

@@ -10,10 +10,9 @@ service CategorizationProcess {
 
 message CategorizationRequest {
   bytes mission_file = 1;
-  bytes ej_file       = 2;
+  bytes ej_file = 2;
 }
 
 message CategorizationResponse {
-  bytes mission_file_with_category = 1;
-  bytes ej_file_with_category = 2;
+  bytes categories_with_sum = 1;
 }

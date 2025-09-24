@@ -80,19 +80,11 @@ export default function FileUpload() {
 
       const newTables = [];
 
-      // Décodage Base64 → CSV
-      if (result.mission_file_with_category) {
-        const missionCsv = decodeBase64ToText(result.mission_file_with_category);
+      if (result.categories_with_sum) {
+        const categoriesCsv = decodeBase64ToText(result.categories_with_sum);
         newTables.push({
-          name: "Mission avec catégories",
-          data: parseCsv(missionCsv),
-        });
-      }
-      if (result.ej_file_with_category) {
-        const ejCsv = decodeBase64ToText(result.ej_file_with_category);
-        newTables.push({
-          name: "EJ avec catégories",
-          data: parseCsv(ejCsv),
+          name: "Categories avec les sommes des montants",
+          data: parseCsv(categoriesCsv),
         });
       }
 

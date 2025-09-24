@@ -29,7 +29,7 @@ func SetDB() {
 	defer conn.Close(context.Background())
 
 	// Lecture et exécution du schema.sql
-	schemaPath := "rest/graph/connect/data/schema.sql"
+	schemaPath := "rest/connect/data/schema.sql"
 	schemaContent, err := os.ReadFile(schemaPath)
 	if err != nil {
 		log.Printf("warning: cannot read schema file %s: %v (skipping schema)", schemaPath, err)

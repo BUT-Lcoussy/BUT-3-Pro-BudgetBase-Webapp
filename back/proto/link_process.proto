@@ -10,7 +10,7 @@ service LinkProcessor {
 
 message LinkRequest {
   bytes mission_file = 1;
-  bytes ej_file       = 2;
+  bytes ej_file = 2;
 }
 
 message LinkResponse {
