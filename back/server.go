@@ -40,6 +40,7 @@ func main() {
 	// routes
 	r.POST("/upload", routes.Upload)
 	r.GET("/categorize", routes.Categorize)
+	r.GET("/date", routes.GetDates)
 
 	env := os.Getenv("APP_ENV")
 	if env == "prod" {
