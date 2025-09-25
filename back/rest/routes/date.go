@@ -60,4 +60,5 @@ func GetDates(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"dates": dates,
 	})
+	//par pitié
 }
