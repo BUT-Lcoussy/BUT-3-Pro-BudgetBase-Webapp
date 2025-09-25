@@ -27,3 +27,5 @@ front/*.local
 **.venv
 back/*__debug_*
 core
+
+node_modules*

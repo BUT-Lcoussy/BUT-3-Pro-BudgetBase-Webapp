@@ -28,7 +28,7 @@ func main() {
 	// CORS pour le frontend
 	r.Use(func(c *gin.Context) {
 		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+		c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 		if c.Request.Method == "OPTIONS" {
 			c.AbortWithStatus(204)
@@ -40,7 +40,7 @@ func main() {
 	// routes
 	r.POST("/upload", routes.Upload)
 	r.GET("/categorize", routes.Categorize)
-	r.GET("/date", routes.GetDates)
+	r.GET("/dates", routes.GetDates)
 
 	env := os.Getenv("APP_ENV")
 	if env == "prod" {
