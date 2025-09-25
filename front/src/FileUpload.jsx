@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { useDropzone } from "react-dropzone";
-import "./App.css";
 
 // Petite icône "fichier"
-const FileIcon = () => <span className="icon">📄</span>;
+const FileIcon = () => <span className="text-2xl">📄</span>;
 
 // Fonction robuste pour décoder du Base64 → UTF-8
 const decodeBase64ToText = (b64) => {
@@ -22,7 +21,6 @@ export default function FileUpload() {
 
   // === GESTION DU DROP ===
   const onDrop = async (acceptedFiles) => {
-    // Filtrer uniquement les CSV
     const csvFiles = acceptedFiles.filter((file) =>
       file.name.toLowerCase().endsWith(".csv")
     );
@@ -35,7 +33,6 @@ export default function FileUpload() {
 
     setFiles((prevFiles) => [...prevFiles, ...csvFiles]);
 
-    // Création du FormData pour upload
     const formData = new FormData();
     csvFiles.forEach((file) => {
       if (file.name.toLowerCase().includes("ej")) {
@@ -55,7 +52,6 @@ export default function FileUpload() {
       const result = await response.json();
       console.log("✅ Upload réussi :", result);
 
-      // Afficher notification succès
       setNotification("✅ Fichiers importés avec succès !");
       setTimeout(() => setNotification(null), 3000);
     } catch (err) {
@@ -83,7 +79,7 @@ export default function FileUpload() {
       if (result.categories_with_sum) {
         const categoriesCsv = decodeBase64ToText(result.categories_with_sum);
         newTables.push({
-          name: "Categories avec les sommes des montants",
+          name: "Catégories avec les sommes des montants",
           data: parseCsv(categoriesCsv),
         });
       }
@@ -109,22 +105,26 @@ export default function FileUpload() {
     });
   };
 
-  // Dropzone acceptant uniquement les CSV
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: {
-      "text/csv": [".csv"],
-    },
+    accept: { "text/csv": [".csv"] },
     multiple: true,
   });
 
   return (
-    <div className="page-wrapper">
+    <div className="min-h-screen bg-gray-50 p-6 flex flex-col items-center">
       {/* Zone de drop */}
-      <div {...getRootProps()} className={`dropzone ${isDragActive ? "active" : ""}`}>
+      <div
+        {...getRootProps()}
+        className={`w-full max-w-xl p-10 border-2 border-dashed rounded-2xl cursor-pointer text-center transition-all duration-200 ${
+          isDragActive
+            ? "border-blue-500 bg-blue-50"
+            : "border-gray-300 bg-white hover:bg-gray-50"
+        }`}
+      >
         <input {...getInputProps()} />
         <FileIcon />
-        <p className={isDragActive ? "active" : ""}>
+        <p className="mt-2 text-gray-600">
           {isDragActive
             ? "Déposez vos fichiers CSV ici..."
             : "Glissez-déposez vos fichiers CSV ou cliquez pour sélectionner"}
@@ -132,13 +132,17 @@ export default function FileUpload() {
       </div>
 
       {/* Notification */}
-      {notification && <div className="notification">{notification}</div>}
+      {notification && (
+        <div className="mt-4 px-4 py-2 rounded-lg bg-green-100 text-green-700 font-medium">
+          {notification}
+        </div>
+      )}
 
-      {/* Liste des fichiers sélectionnés */}
+      {/* Liste des fichiers */}
       {files.length > 0 && (
-        <div className="file-list">
-          <h3>Fichiers prêts :</h3>
-          <ul>
+        <div className="mt-6 w-full max-w-xl bg-white shadow-md rounded-xl p-4">
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Fichiers prêts :</h3>
+          <ul className="list-disc list-inside text-gray-600">
             {files.map((file, idx) => (
               <li key={idx}>{file.name}</li>
             ))}
@@ -146,29 +150,46 @@ export default function FileUpload() {
         </div>
       )}
 
-      {/* Bouton toujours visible */}
-      <div className="analyze-btn-wrapper">
-        <button onClick={handleAnalyze}>Analyser</button>
+      {/* Bouton Analyser */}
+      <div className="mt-6">
+        <button
+          onClick={handleAnalyze}
+          className="px-6 py-3 bg-blue-600 text-white rounded-xl shadow hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 transition"
+        >
+          Analyser
+        </button>
       </div>
 
       {/* Affichage des tableaux */}
       {tables.map((table, idx) => (
-        <div key={idx} className="table-container-wrapper">
-          <div className="table-container">
-            <h2>{table.name}</h2>
-            <table>
-              <thead>
+        <div
+          key={idx}
+          className="mt-8 w-full max-w-4xl bg-white shadow-lg rounded-xl overflow-hidden"
+        >
+          <div className="p-4 border-b border-gray-200">
+            <h2 className="text-xl font-bold text-gray-800">{table.name}</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full border-collapse">
+              <thead className="bg-gray-100">
                 <tr>
                   {Object.keys(table.data[0] || {}).map((key) => (
-                    <th key={key}>{key}</th>
+                    <th
+                      key={key}
+                      className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b"
+                    >
+                      {key}
+                    </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {table.data.map((row, i) => (
-                  <tr key={i}>
+                  <tr key={i} className="odd:bg-white even:bg-gray-50">
                     {Object.values(row).map((value, j) => (
-                      <td key={j}>{String(value)}</td>
+                      <td key={j} className="px-4 py-2 text-sm text-gray-600 border-b">
+                        {String(value)}
+                      </td>
                     ))}
                   </tr>
                 ))}
