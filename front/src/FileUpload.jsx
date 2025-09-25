@@ -43,7 +43,7 @@ export default function FileUpload() {
     });
 
     try {
-      const response = await fetch("http://localhost:8080/upload", {
+      const response = await fetch(`/upload`, {
         method: "POST",
         body: formData,
       });
@@ -68,7 +68,7 @@ export default function FileUpload() {
     // }
 
     try {
-      const response = await fetch("http://localhost:8080/categorize");
+      const response = await fetch(`/categorize`);
       if (!response.ok) throw new Error("Erreur lors de l’analyse");
 
       const result = await response.json();

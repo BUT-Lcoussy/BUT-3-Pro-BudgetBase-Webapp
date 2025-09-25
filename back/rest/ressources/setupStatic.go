@@ -1,4 +1,4 @@
-package main
+package ressources
 
 import (
 	"crypto/md5"

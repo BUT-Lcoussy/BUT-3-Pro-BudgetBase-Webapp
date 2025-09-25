@@ -11,9 +11,12 @@ import (
 
 // SeedDB establishes a single connection to run schema + seed
 func SetDB() {
-	err := godotenv.Load("../.env")
-	if err != nil {
-		log.Printf("Impossible de charger le fichier .env: %v", err)
+	env := os.Getenv("APP_ENV")
+	if env != "prod" {
+		err := godotenv.Load("../.env")
+		if err != nil {
+			log.Printf("Impossible de charger le fichier .env: %v", err)
+		}
 	}
 
 	pgURI := os.Getenv("POSTGRESQL_ADDON_URI")
