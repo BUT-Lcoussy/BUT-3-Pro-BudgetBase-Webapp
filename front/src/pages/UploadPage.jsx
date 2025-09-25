@@ -32,7 +32,7 @@ export default function UploadPage() {
     });
 
     try {
-      const response = await fetch("http://localhost:8080/upload", {
+      const response = await fetch("/upload", {
         method: "POST",
         body: formData,
       });

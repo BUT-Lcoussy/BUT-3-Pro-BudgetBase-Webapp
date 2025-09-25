@@ -69,7 +69,7 @@ export default function HomePage() {
     console.log("🔹 Bouton Analyser cliqué, dateRange =", dateRange);
     try {
       const query = new URLSearchParams(dateRange).toString();
-      const url = `http://localhost:8080/categorize?${query}`;
+      const url = `/categorize?${query}`;
       console.log("🔹 URL appelée :", url);
 
       const response = await fetch(url);
