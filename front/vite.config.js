@@ -18,10 +18,10 @@ export default defineConfig({
       "react-dom": path.resolve(__dirname, "node_modules/react-dom"),
     },
   },
-  build: {
-    outDir: '../static',
-    emptyOutDir: true, // also necessary
-  },
+  // build: {
+  //   outDir: '../static',
+  //   emptyOutDir: true, // also necessary
+  // },
   server: {
     proxy: isDev
       ? {
