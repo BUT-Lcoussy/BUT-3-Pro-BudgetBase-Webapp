@@ -18,7 +18,8 @@ Deploy:
     - clever env set CC_DOCKER_BUILDX "true"
     - clever env set CC_DOCKER_EXPOSED_HTTP_PORT "8080"
     - clever env set DOCKER_BUILDKIT "1"
+    - clever env set GIN_MODE "release"
     - clever deploy -f
 
   only:
-    - main
+    - test-CI-webapp

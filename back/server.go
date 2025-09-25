@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"workbench/budgetBase/rest/connect"
+	"workbench/budgetBase/rest/ressources"
 	"workbench/budgetBase/rest/routes"
 
 	"github.com/gin-gonic/gin"
@@ -41,8 +42,8 @@ func main() {
 	r.GET("/categorize", routes.Categorize)
 
 	env := os.Getenv("APP_ENV")
-	if env != "prod" {
-		SetupStatic(r)
+	if env == "prod" {
+		ressources.SetupStatic(r)
 	}
 
 	log.Printf("Server run on http://localhost:%s/", port)

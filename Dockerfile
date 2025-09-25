@@ -1,10 +1,10 @@
-FROM golang:1.20.1-alpine3.17 AS backend
+FROM golang:1.25.0-alpine AS backend
 
 RUN apk add --no-cache git
 COPY ./back /backend
 RUN cd /backend && go build -tags=jsoniter -o server
 
-FROM node:lts-alpine3.17 AS frontend
+FROM node:22-alpine AS frontend
 
 COPY ./front /frontend
 RUN cd /frontend && npm i && npm run build
