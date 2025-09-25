@@ -49,7 +49,7 @@ export default function HomePage() {
 
   // 🔹 Charger les dates disponibles au montage
   useEffect(() => {
-    fetch("http://localhost:8080/dates")
+    fetch("/dates")
       .then((res) => res.json())
       .then((data) => {
         const sortedDates = data.dates || [];
