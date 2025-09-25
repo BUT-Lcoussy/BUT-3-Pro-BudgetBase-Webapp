@@ -22,4 +22,4 @@ Deploy:
     - clever deploy -f
 
   only:
-    - test-CI-webapp
+    - main
