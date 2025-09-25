@@ -1,7 +1,7 @@
 // module forge.iut-larochelle.fr/lcoussy/gqlgen
 module workbench/budgetBase
 
-go 1.25.0
+go 1.25
 
 require (
 	github.com/gin-contrib/static v1.1.5

@@ -27,4 +27,4 @@ services:
       DB_DATABASE: database_name
       DB_HOST: database-go
       DB_PORT: 3306
-      DB_URI: "${DB_USERNAME}:${DB_PASSWORD}@tcp(${DB_HOST}:${DB_PORT})/${DB_DATABASE}?charset=utf8mb4&parseTime=True&loc=Local"
+      DB_URI: "jdbc:postgresql://byrrlxg5ksvevfmecvht-postgresql.services.clever-cloud.com:7791/byrrlxg5ksvevfmecvht"

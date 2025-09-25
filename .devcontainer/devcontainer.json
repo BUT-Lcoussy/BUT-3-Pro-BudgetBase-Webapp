@@ -102,7 +102,7 @@
 		"--net",
 		"host",
         "--env-file",
-        "~/iut/BudgetBase/webapp/.env",
+        "/home/egiraud04/Documents/Projet-IUTLR/webapp/.env",
         "--name",
         "BudgetBase-devcontainer"
 	],
