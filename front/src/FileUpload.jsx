@@ -114,8 +114,6 @@ export default function FileUpload() {
         if (startDate && endDate) {
           const start = new Date(startDate);
           const end = new Date(endDate);
-          start.setHours(0, 0, 0, 0);
-          end.setHours(23, 59, 59, 999); // inclure toute la journée finale
 
           parsedData = parsedData.filter((row, rowIndex) => {
             const listeStr = row["liste_de_dates"] || "";
