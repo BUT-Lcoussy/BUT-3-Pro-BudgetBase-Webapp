@@ -13,7 +13,7 @@
         "APP_ENV": "dev"
         // "GOTOOLCHAIN": "auto",
         // "PATH": "/home/vscode/go/bin:${env:PATH}"
-      }
+      },
     },
     {
       "name": "Web interface",
@@ -27,7 +27,10 @@
         "<node_internals>/**"
       ],
       "type": "node",
-      "cwd": "${workspaceFolder}/front"
+      "cwd": "${workspaceFolder}/front",
+      "env": {
+        "APP_ENV": "dev"
+      }
     },
   ]
 }

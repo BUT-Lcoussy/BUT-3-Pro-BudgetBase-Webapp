@@ -102,7 +102,7 @@
 		"--net",
 		"host",
         "--env-file",
-        "/home/mrobelin/Documents/webapp/.env",
+        "/home/coussy/iut/BudgetBase/webapp/.env",
         "--name",
         "BudgetBase-devcontainer"
 	],
