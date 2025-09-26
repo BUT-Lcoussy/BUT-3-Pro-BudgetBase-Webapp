@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"workbench/budgetBase/rest/connect"
+	"workbench/budgetBase/rest/ressources"
 	"workbench/budgetBase/rest/routes"
 
 	"github.com/gin-gonic/gin"
@@ -45,6 +46,8 @@ func main() {
 			v1.GET("/dates", routes.GetDates)
 		}
 	}
+
+	ressources.SetupStatic(r)
 
 	log.Printf("Server run on http://localhost:%s/", port)
 	if err := r.Run(":" + port); err != nil {
