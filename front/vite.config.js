@@ -38,7 +38,20 @@ export default defineConfig({
             changeOrigin: true,
           }
         }
-      : {},
+      : {
+          "/upload": {
+            target: "/api/v1/upload",
+            changeOrigin: true,
+          },
+          "/categorize": {
+            target: "/api/v1/categorize",
+            changeOrigin: true,
+          },
+          "/dates": {
+            target: "/api/v1/dates",
+            changeOrigin: true,
+          }
+        },
   },  
 });
 
