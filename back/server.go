@@ -5,7 +5,6 @@ import (
 	"os"
 
 	"workbench/budgetBase/rest/connect"
-	"workbench/budgetBase/rest/ressources"
 	"workbench/budgetBase/rest/routes"
 
 	"github.com/gin-gonic/gin"
@@ -37,14 +36,14 @@ func main() {
 		c.Next()
 	})
 
-	// routes
-	r.POST("/upload", routes.Upload)
-	r.GET("/categorize", routes.Categorize)
-	r.GET("/dates", routes.GetDates)
-
-	env := os.Getenv("APP_ENV")
-	if env == "prod" {
-		ressources.SetupStatic(r)
+	api := r.Group("/api")
+	{
+		v1 := api.Group("/v1")
+		{
+			v1.POST("/upload", routes.Upload)
+			v1.GET("/categorize", routes.Categorize)
+			v1.GET("/dates", routes.GetDates)
+		}
 	}
 
 	log.Printf("Server run on http://localhost:%s/", port)

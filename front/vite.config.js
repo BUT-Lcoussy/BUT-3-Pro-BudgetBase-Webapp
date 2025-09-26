@@ -26,15 +26,15 @@ export default defineConfig({
     proxy: isDev
       ? {
           "/upload": {
-            target: "http://localhost:8080",
+            target: "http://localhost:8080/api/v1",
             changeOrigin: true,
           },
           "/categorize": {
-            target: "http://localhost:8080",
+            target: "http://localhost:8080/api/v1",
             changeOrigin: true,
           },
           "/dates": {
-            target: "http://localhost:8080",
+            target: "http://localhost:8080/api/v1",
             changeOrigin: true,
           }
         }
