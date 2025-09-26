@@ -49,7 +49,7 @@ export default function HomePage() {
 
   // 🔹 Charger les dates disponibles au montage
   useEffect(() => {
-    fetch("/dates")
+    fetch("/api/v1/dates")
       .then((res) => res.json())
       .then((data) => {
         const sortedDates = data.dates || [];
@@ -69,7 +69,7 @@ export default function HomePage() {
     console.log("🔹 Bouton Analyser cliqué, dateRange =", dateRange);
     try {
       const query = new URLSearchParams(dateRange).toString();
-      const url = `/categorize?${query}`;
+      const url = `/api/v1/categorize?${query}`;
       console.log("🔹 URL appelée :", url);
 
       const response = await fetch(url);
