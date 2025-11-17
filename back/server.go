@@ -47,7 +47,10 @@ func main() {
 		}
 	}
 
-	ressources.SetupStatic(r)
+	env := os.Getenv("APP_ENV")
+	if env == "prod" {
+		ressources.SetupStatic(r)
+	}
 
 	log.Printf("Server run on http://localhost:%s/", port)
 	if err := r.Run(":" + port); err != nil {

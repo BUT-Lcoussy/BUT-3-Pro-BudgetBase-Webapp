@@ -65,5 +65,6 @@ func GetTableFileBuffer(ctx *gin.Context, Filename string) []byte {
 	} else {
 		Buf = append(dbData, Buf...)
 	}
+
 	return Buf
 }

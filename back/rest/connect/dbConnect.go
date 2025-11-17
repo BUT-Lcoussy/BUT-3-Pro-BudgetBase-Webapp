@@ -12,8 +12,8 @@ import (
 // SeedDB establishes a single connection to run schema + seed
 func SetDB() {
 	env := os.Getenv("APP_ENV")
-	if env != "prod" {
-		err := godotenv.Load("../.env")
+	if env == "dev" {
+		err := godotenv.Overload("../.env")
 		if err != nil {
 			log.Printf("Impossible de charger le fichier .env: %v", err)
 		}

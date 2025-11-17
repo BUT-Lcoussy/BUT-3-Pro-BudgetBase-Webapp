@@ -30,3 +30,5 @@ core
 
 node_modules*
 **static
+
+**.csv
