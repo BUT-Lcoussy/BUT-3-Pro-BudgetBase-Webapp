@@ -1,53 +1,25 @@
 {
     "name": "BudgetBase App DevContainer",
-    // "dockerComposeFile": [
-    //     "docker-compose.yml"
-    // ],
-    // "service": "webapp", // Ton service Flask/Node principal
 	"build": {
 		"dockerfile": "Dockerfile",
-		"args": {
-			"VARIANT": "3.21"
-		}
+        "context": "..",
+        "args": {
+			"VARIANT": "trixie"
+        }
     },
-    // "mounts": [
-    //     "type=bind,source=${localEnv:HOME}/.ssh,target=/home/vscode/.ssh,readonly"
-    // ],
-    "workspaceFolder": "/home/vscode/app",
-    "workspaceMount": "source=${localWorkspaceFolder},target=/home/vscode/app,type=bind",
-    // Extensions VS Code utiles (tu peux en rajouter)
+    "workspaceFolder": "/workspaces/BudgetBaseApp",
+    "mounts": [
+        "type=bind,source=/home/${localEnv:USER}/.ssh,target=/home/vscode/.ssh,readonly",
+        "type=bind,source=/home/${localEnv:USER}/.gitconfig,target=/home/vscode/.gitconfig",
+        "type=bind,source=/home/${localEnv:USER}/.zsh_history,target=/home/vscode/.zsh_history"
+    ],
+    "containerEnv": {
+        "GOPATH": "/home/vscode/go"
+    },
     "customizations": {
         "vscodium": {
-            "registries": {
-                // Registry alias to be used in the "extensions" section.
-                "openvsx": {
-                    // Registry base url. Must be compatible with OpenVSX API.
-                    // See: https://github.com/eclipse/openvsx/wiki/Using-Open-VSX-in-VS-Code
-                    "url": "https://open-vsx.org/vscode/gallery",
-                    // Random headers you'd like to add to all registry requests.
-                    "headers": {
-                        "Accept": "application/json"
-                    }
-                }
-                // NOTE: Please, remember that putting Microsoft's Marketplace URL
-                // may be prohibited by its Terms of Use.
-                // See: https://cdn.vsassets.io/v/M190_20210811.1/_content/Microsoft-Visual-Studio-Marketplace-Terms-of-Use.pdf
-            },
-            // Extensions configuration
             "extensions": {
-                // This extension will be downloaded from your editor's
-                // default registry, which is OpenVSX for VS Codium and
-                // Visual Studio Marketplace for VS Code.
                 "golang.Go": {},
-                "graphql.vscode-graphql":{},
-                "graphql.vscode-graphql-syntax":{},
-                "graphql.vscode-graphql-execution":{},
-                // If you wish, you can specify the desired registry and
-                // version for the extension.
-                "webben.browserslist": {
-                    "registry": "openvsx",
-                    "version": "11.0.0"
-                },
                 "esbenp.prettier-vscode": {},                
                 "dbaeumer.vscode-eslint": {},                
                 "dsznajder.es7-react-js-snippets": {},       
@@ -56,56 +28,39 @@
                 "formulahendry.auto-rename-tag": {},         
                 "formulahendry.auto-close-tag": {},          
                 "zxh404.vscode-proto3": {},          
-                "xabikos.ReactSnippets": {}
+                "xabikos.ReactSnippets": {},
+                "webben.browserslist": {
+                    "registry": "openvsx",
+                    "version": "11.0.0"
+                }
+            },
+            "registries": {
+                "openvsx": {
+                    "url": "https://open-vsx.org/vscode/gallery",
+                    "headers": {
+                        "Accept": "application/json"
+                    }
+                }
             },
             "settings": {
-                "terminal.integrated.profiles.linux": {
-                "zsh": {
-                    "path": "/bin/zsh"
-                },
-                "sh": {
-                    "path": "/bin/sh"
-                }
-                },
                 "terminal.integrated.defaultProfile.linux": "zsh"
             }
         }
-        // "vscode": {
-        //   "extensions": [
-        //     "ms-python.python",
-        //     "ms-python.vscode-pylance",
-        //     "ms-azuretools.vscode-docker"
-        //   ]
-        // }
     },
-    // Commandes après création du conteneur
-    // "postCreateCommand": "flask run",
-    // Liens pour accéder à l'app directement
-    // "forwardPorts": [
-    //     6000,
-    //     8080,
-    //     3000 // port exposé de MySQL
-    // ],
+    "forwardPorts": [],
 	"runArgs": [
         "-ti",
 		"--privileged",
-		"-v",
-		"/usr/local/bin:/usr/local/bin",
-		// "-v",
-		// "${env:HOME}/iut/BudgetBase/webapp:/home/vscode/app",
-		"-v",
-		"/home/mrobelin/.ssh:/home/vscode/.ssh",
-		//"-v",
-		//"/home/mrobelin/.gitconfig:/home/vscode/.gitconfig",
-		//"-v",
-		//"/home/mrobelin/.zsh_history:/home/vscode/.zsh_history",
+		"--init", 
+        "--cap-add=SYS_PTRACE", 
+        "--security-opt", "seccomp=unconfined",
 		"--net",
 		"host",
         "--env-file",
-        "/home/coussy/iut/BudgetBase/webapp/.env",
+        "${localWorkspaceFolder}/.env",
         "--name",
         "BudgetBase-devcontainer"
 	],
-    "postStartCommand": "cd /home/vscode/app/front && npm install && cd /home/vscode/app/back && go install",
-    "remoteUser": "vscode" // utilisateur créé dans ton Dockerfile
+    "postStartCommand": "cd /workspaces/BudgetBaseApp/front && npm install && cd /workspaces/BudgetBaseApp/back && go install",
+    "remoteUser": "vscode"
 }
