@@ -16,24 +16,6 @@ export default function HomePage() {
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetch("/api/v1/dates")
-      .then((res) => res.json())
-      .then((data) => {
-        const sorted = (data.dates || []).slice().sort();
-        setYears(sorted);
-
-        const defaultYear =
-          sorted.length > 0
-            ? sorted[sorted.length - 1]
-            : new Date().getFullYear().toString();
-
-        setSelectedYear(defaultYear);
-      })
-      .catch((err) => console.error("Erreur fetch dates :", err));
-  }, []);
-
-
   const handleAnalyze = async () => {
     if (!selectedYear) {
       setNotification("Veuillez sélectionner une année.");
