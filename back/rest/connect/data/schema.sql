@@ -1,13 +1,14 @@
 DROP TABLE IF EXISTS budgetbase.op_budget_entity CASCADE;
 DROP TABLE IF EXISTS budgetbase.op_analysis_category CASCADE;
 DROP TABLE IF EXISTS budgetbase.budget_entity CASCADE;
-DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
 DROP TYPE  IF EXISTS budgetbase.be_crb CASCADE;
 DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
 DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
 DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
 
 DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
+DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
+DROP TABLE IF EXISTS budgetbase.analysis CASCADE;
 DROP TABLE IF EXISTS budgetbase.operation CASCADE;
 DROP TABLE IF EXISTS budgetbase.mission CASCADE;
 DROP TABLE IF EXISTS budgetbase.ej CASCADE;
@@ -188,7 +189,7 @@ CREATE TABLE IF NOT EXISTS op_budget_entity (
 -- Table Op_Analysis_Category (liaison N-N)
 -- =======================
 CREATE TABLE IF NOT EXISTS op_analysis_category (
-    ac_id BIGINT NOT NULL,
+    ac_id TEXT NOT NULL,
     op_id TEXT NOT NULL,
     PRIMARY KEY (ac_id, op_id),
     CONSTRAINT fk_ac FOREIGN KEY (ac_id) REFERENCES analysis_category(id) ON DELETE CASCADE,
@@ -264,7 +265,8 @@ CREATE OR REPLACE FUNCTION insert_analysis_from_operation()
 RETURNS TRIGGER AS $$
 BEGIN
     INSERT INTO budgetbase.analysis (year)
-    VALUES (NEW.year);
+    VALUES (NEW.year)
+    ON CONFLICT (year) DO NOTHING;
 
     RETURN NEW;
 END;
@@ -294,7 +296,7 @@ BEGIN
         categ, 
         0, 
         0
-    FROM unnest(enum_range(NULL::scan_categories)) AS categ;
+    FROM unnest(enum_range(NULL::budgetbase.scan_categories)) AS categ;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;

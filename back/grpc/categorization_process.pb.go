@@ -30,7 +30,8 @@ type Ej struct {
 	Libelle       string                 `protobuf:"bytes,5,opt,name=libelle,proto3" json:"libelle,omitempty"`
 	ListeDeDates  []string               `protobuf:"bytes,6,rep,name=liste_de_dates,json=listeDeDates,proto3" json:"liste_de_dates,omitempty"`
 	Ae            string                 `protobuf:"bytes,7,opt,name=ae,proto3" json:"ae,omitempty"`
-	BudgetEntity  []*BudgetEntity        `protobuf:"bytes,8,rep,name=budget_entity,json=budgetEntity,proto3" json:"budget_entity,omitempty"`
+	Year          string                 `protobuf:"bytes,8,opt,name=year,proto3" json:"year,omitempty"`
+	BudgetEntity  []*BudgetEntity        `protobuf:"bytes,9,rep,name=budget_entity,json=budgetEntity,proto3" json:"budget_entity,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -114,6 +115,13 @@ func (x *Ej) GetAe() string {
 	return ""
 }
 
+func (x *Ej) GetYear() string {
+	if x != nil {
+		return x.Year
+	}
+	return ""
+}
+
 func (x *Ej) GetBudgetEntity() []*BudgetEntity {
 	if x != nil {
 		return x.BudgetEntity
@@ -128,7 +136,8 @@ type Mission struct {
 	Motif         string                 `protobuf:"bytes,3,opt,name=motif,proto3" json:"motif,omitempty"`
 	Missionnaire  string                 `protobuf:"bytes,4,opt,name=missionnaire,proto3" json:"missionnaire,omitempty"`
 	Ae            string                 `protobuf:"bytes,5,opt,name=ae,proto3" json:"ae,omitempty"`
-	BudgetEntity  []*BudgetEntity        `protobuf:"bytes,6,rep,name=budget_entity,json=budgetEntity,proto3" json:"budget_entity,omitempty"`
+	Year          string                 `protobuf:"bytes,6,opt,name=year,proto3" json:"year,omitempty"`
+	BudgetEntity  []*BudgetEntity        `protobuf:"bytes,7,rep,name=budget_entity,json=budgetEntity,proto3" json:"budget_entity,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -194,6 +203,13 @@ func (x *Mission) GetMissionnaire() string {
 func (x *Mission) GetAe() string {
 	if x != nil {
 		return x.Ae
+	}
+	return ""
+}
+
+func (x *Mission) GetYear() string {
+	if x != nil {
+		return x.Year
 	}
 	return ""
 }
@@ -473,50 +489,6 @@ func (x *CategorizationRequest) GetOperation() *Operation {
 	return nil
 }
 
-type AnalysisList struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Analysis      []*Analysis            `protobuf:"bytes,1,rep,name=analysis,proto3" json:"analysis,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AnalysisList) Reset() {
-	*x = AnalysisList{}
-	mi := &file_categorization_process_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AnalysisList) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AnalysisList) ProtoMessage() {}
-
-func (x *AnalysisList) ProtoReflect() protoreflect.Message {
-	mi := &file_categorization_process_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AnalysisList.ProtoReflect.Descriptor instead.
-func (*AnalysisList) Descriptor() ([]byte, []int) {
-	return file_categorization_process_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *AnalysisList) GetAnalysis() []*Analysis {
-	if x != nil {
-		return x.Analysis
-	}
-	return nil
-}
-
 type CategorizationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Analysis      *Analysis              `protobuf:"bytes,1,opt,name=analysis,proto3" json:"analysis,omitempty"`
@@ -526,7 +498,7 @@ type CategorizationResponse struct {
 
 func (x *CategorizationResponse) Reset() {
 	*x = CategorizationResponse{}
-	mi := &file_categorization_process_proto_msgTypes[8]
+	mi := &file_categorization_process_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -538,7 +510,7 @@ func (x *CategorizationResponse) String() string {
 func (*CategorizationResponse) ProtoMessage() {}
 
 func (x *CategorizationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_categorization_process_proto_msgTypes[8]
+	mi := &file_categorization_process_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -551,7 +523,7 @@ func (x *CategorizationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CategorizationResponse.ProtoReflect.Descriptor instead.
 func (*CategorizationResponse) Descriptor() ([]byte, []int) {
-	return file_categorization_process_proto_rawDescGZIP(), []int{8}
+	return file_categorization_process_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CategorizationResponse) GetAnalysis() *Analysis {
@@ -565,7 +537,7 @@ var File_categorization_process_proto protoreflect.FileDescriptor
 
 const file_categorization_process_proto_rawDesc = "" +
 	"\n" +
-	"\x1ccategorization_process.proto\x12\x17categorizationprocessor\"\x98\x02\n" +
+	"\x1ccategorization_process.proto\x12\x17categorizationprocessor\"\xac\x02\n" +
 	"\x02Ej\x12\x1b\n" +
 	"\tnumero_ej\x18\x01 \x01(\tR\bnumeroEj\x12#\n" +
 	"\rdate_creation\x18\x02 \x01(\tR\fdateCreation\x12\x12\n" +
@@ -573,15 +545,17 @@ const file_categorization_process_proto_rawDesc = "" +
 	"\vfournisseur\x18\x04 \x01(\tR\vfournisseur\x12\x18\n" +
 	"\alibelle\x18\x05 \x01(\tR\alibelle\x12$\n" +
 	"\x0eliste_de_dates\x18\x06 \x03(\tR\flisteDeDates\x12\x0e\n" +
-	"\x02ae\x18\a \x01(\tR\x02ae\x12J\n" +
-	"\rbudget_entity\x18\b \x03(\v2%.categorizationprocessor.BudgetEntityR\fbudgetEntity\"\xd5\x01\n" +
+	"\x02ae\x18\a \x01(\tR\x02ae\x12\x12\n" +
+	"\x04year\x18\b \x01(\tR\x04year\x12J\n" +
+	"\rbudget_entity\x18\t \x03(\v2%.categorizationprocessor.BudgetEntityR\fbudgetEntity\"\xe9\x01\n" +
 	"\aMission\x12\x1a\n" +
 	"\bexercice\x18\x01 \x01(\tR\bexercice\x12\x18\n" +
 	"\alibelle\x18\x02 \x01(\tR\alibelle\x12\x14\n" +
 	"\x05motif\x18\x03 \x01(\tR\x05motif\x12\"\n" +
 	"\fmissionnaire\x18\x04 \x01(\tR\fmissionnaire\x12\x0e\n" +
-	"\x02ae\x18\x05 \x01(\tR\x02ae\x12J\n" +
-	"\rbudget_entity\x18\x06 \x03(\v2%.categorizationprocessor.BudgetEntityR\fbudgetEntity\"]\n" +
+	"\x02ae\x18\x05 \x01(\tR\x02ae\x12\x12\n" +
+	"\x04year\x18\x06 \x01(\tR\x04year\x12J\n" +
+	"\rbudget_entity\x18\a \x03(\v2%.categorizationprocessor.BudgetEntityR\fbudgetEntity\"]\n" +
 	"\bAnalysis\x12\x12\n" +
 	"\x04year\x18\x01 \x01(\tR\x04year\x12=\n" +
 	"\bcategory\x18\x02 \x03(\v2!.categorizationprocessor.CategoryR\bcategory\"t\n" +
@@ -597,9 +571,7 @@ const file_categorization_process_proto_rawDesc = "" +
 	"\x02ej\x18\x01 \x03(\v2\x1b.categorizationprocessor.EjR\x02ej\x12:\n" +
 	"\amission\x18\x02 \x03(\v2 .categorizationprocessor.MissionR\amission\"Y\n" +
 	"\x15CategorizationRequest\x12@\n" +
-	"\toperation\x18\x01 \x01(\v2\".categorizationprocessor.OperationR\toperation\"M\n" +
-	"\fAnalysisList\x12=\n" +
-	"\banalysis\x18\x01 \x03(\v2!.categorizationprocessor.AnalysisR\banalysis\"W\n" +
+	"\toperation\x18\x01 \x01(\v2\".categorizationprocessor.OperationR\toperation\"W\n" +
 	"\x16CategorizationResponse\x12=\n" +
 	"\banalysis\x18\x01 \x01(\v2!.categorizationprocessor.AnalysisR\banalysis2\x91\x01\n" +
 	"\x15CategorizationProcess\x12x\n" +
@@ -617,7 +589,7 @@ func file_categorization_process_proto_rawDescGZIP() []byte {
 	return file_categorization_process_proto_rawDescData
 }
 
-var file_categorization_process_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_categorization_process_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_categorization_process_proto_goTypes = []any{
 	(*Ej)(nil),                     // 0: categorizationprocessor.Ej
 	(*Mission)(nil),                // 1: categorizationprocessor.Mission
@@ -626,8 +598,7 @@ var file_categorization_process_proto_goTypes = []any{
 	(*BudgetEntity)(nil),           // 4: categorizationprocessor.BudgetEntity
 	(*Operation)(nil),              // 5: categorizationprocessor.Operation
 	(*CategorizationRequest)(nil),  // 6: categorizationprocessor.CategorizationRequest
-	(*AnalysisList)(nil),           // 7: categorizationprocessor.AnalysisList
-	(*CategorizationResponse)(nil), // 8: categorizationprocessor.CategorizationResponse
+	(*CategorizationResponse)(nil), // 7: categorizationprocessor.CategorizationResponse
 }
 var file_categorization_process_proto_depIdxs = []int32{
 	4, // 0: categorizationprocessor.Ej.budget_entity:type_name -> categorizationprocessor.BudgetEntity
@@ -636,15 +607,14 @@ var file_categorization_process_proto_depIdxs = []int32{
 	0, // 3: categorizationprocessor.Operation.ej:type_name -> categorizationprocessor.Ej
 	1, // 4: categorizationprocessor.Operation.mission:type_name -> categorizationprocessor.Mission
 	5, // 5: categorizationprocessor.CategorizationRequest.operation:type_name -> categorizationprocessor.Operation
-	2, // 6: categorizationprocessor.AnalysisList.analysis:type_name -> categorizationprocessor.Analysis
-	2, // 7: categorizationprocessor.CategorizationResponse.analysis:type_name -> categorizationprocessor.Analysis
-	6, // 8: categorizationprocessor.CategorizationProcess.ProcessCategorization:input_type -> categorizationprocessor.CategorizationRequest
-	8, // 9: categorizationprocessor.CategorizationProcess.ProcessCategorization:output_type -> categorizationprocessor.CategorizationResponse
-	9, // [9:10] is the sub-list for method output_type
-	8, // [8:9] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	2, // 6: categorizationprocessor.CategorizationResponse.analysis:type_name -> categorizationprocessor.Analysis
+	6, // 7: categorizationprocessor.CategorizationProcess.ProcessCategorization:input_type -> categorizationprocessor.CategorizationRequest
+	7, // 8: categorizationprocessor.CategorizationProcess.ProcessCategorization:output_type -> categorizationprocessor.CategorizationResponse
+	8, // [8:9] is the sub-list for method output_type
+	7, // [7:8] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_categorization_process_proto_init() }
@@ -658,7 +628,7 @@ func file_categorization_process_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_categorization_process_proto_rawDesc), len(file_categorization_process_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

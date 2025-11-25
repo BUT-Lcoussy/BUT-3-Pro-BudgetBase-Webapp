@@ -16,7 +16,8 @@ message Ej {
   string libelle = 5;
   repeated string liste_de_dates = 6;
   string ae = 7;
-  repeated BudgetEntity budget_entity = 8;
+  string year = 8;
+  repeated BudgetEntity budget_entity = 9;
 }
 
 message Mission {
@@ -25,7 +26,8 @@ message Mission {
   string motif = 3;
   string missionnaire = 4;
   string ae = 5;
-  repeated BudgetEntity budget_entity = 6;
+  string year = 6;
+  repeated BudgetEntity budget_entity = 7;
 }
 
 message Analysis {
@@ -52,10 +54,6 @@ message Operation {
 
 message CategorizationRequest {
   Operation operation = 1;
-}
-
-message AnalysisList {
-  repeated Analysis analysis = 1;
 }
 
 message CategorizationResponse {
