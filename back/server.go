@@ -6,6 +6,7 @@ import (
 
 	"workbench/budgetBase/rest/connect"
 	"workbench/budgetBase/rest/ressources"
+	"workbench/budgetBase/rest/ressources/hub"
 	"workbench/budgetBase/rest/routes"
 
 	"github.com/gin-gonic/gin"
@@ -19,23 +20,28 @@ func main() {
 		port = defaultPort
 	}
 
-	// Optional: run schema + seed once in dev
 	connect.SetDB()
 	connect.InitDBPool()
 
+	newHub := hub.NewCrudHub()
+
 	r := gin.Default()
 
-	// CORS pour le frontend
-	r.Use(func(c *gin.Context) {
-		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		if c.Request.Method == "OPTIONS" {
-			c.AbortWithStatus(204)
-			return
-		}
-		c.Next()
-	})
+	r.Use(
+		func(c *gin.Context) {
+			c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
+			c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			if c.Request.Method == "OPTIONS" {
+				c.AbortWithStatus(204)
+				return
+			}
+			c.Next()
+		},
+	)
+	for _, service := range newHub.Services() {
+		r.Use(hub.ContextHubMiddleware(service))
+	}
 
 	api := r.Group("/api")
 	{
@@ -43,7 +49,7 @@ func main() {
 		{
 			v1.POST("/upload", routes.Upload)
 			v1.GET("/categorize", routes.Categorize)
-			v1.GET("/dates", routes.GetDates)
+			v1.GET("/fetch_analyse", routes.FetchAnalyse)
 		}
 	}
 

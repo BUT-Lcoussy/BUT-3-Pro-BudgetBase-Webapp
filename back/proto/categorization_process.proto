@@ -8,11 +8,54 @@ service CategorizationProcess {
   rpc ProcessCategorization (CategorizationRequest) returns (CategorizationResponse);
 }
 
+message Ej {
+  string numero_ej = 1;
+  string date_creation = 2;
+  string etat = 3;
+  string fournisseur = 4;
+  string libelle = 5;
+  repeated string liste_de_dates = 6;
+  string ae = 7;
+  string year = 8;
+  repeated BudgetEntity budget_entity = 9;
+}
+
+message Mission {
+  string exercice = 1;
+  string libelle = 2;
+  string motif = 3;
+  string missionnaire = 4;
+  string ae = 5;
+  string year = 6;
+  repeated BudgetEntity budget_entity = 7;
+}
+
+message Analysis {
+  string year = 1;
+  repeated Category category = 2;
+}
+
+message Category {
+  string id = 1;
+  string category = 2;
+  string operation_nb = 3;
+  string total_ae = 4;
+}
+
+message BudgetEntity {
+  string id = 1;
+  string ae = 2;
+}
+
+message Operation {
+  repeated Ej ej = 1;
+  repeated Mission mission = 2;
+}
+
 message CategorizationRequest {
-  bytes mission_file = 1;
-  bytes ej_file = 2;
+  Operation operation = 1;
 }
 
 message CategorizationResponse {
-  bytes categories_with_sum = 1;
+  Analysis analysis = 1;
 }
