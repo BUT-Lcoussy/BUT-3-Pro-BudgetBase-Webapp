@@ -14,5 +14,6 @@ message LinkRequest {
 }
 
 message LinkResponse {
-  bytes result_json = 1;
+  bytes mission_ej_links_json = 1;
+  bytes be_links_json = 2;
 }

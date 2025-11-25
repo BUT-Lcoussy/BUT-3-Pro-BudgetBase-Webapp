@@ -4,16 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/csv"
+	"fmt"
 	"log"
 	"strings"
 	"workbench/budgetBase/rest/connect"
-
-	"github.com/jackc/pgx/v5"
 )
 
 func InsertDataInTable(table string, Buf []byte) error {
-	pool := connect.GetPool()
-
 	if len(Buf) == 0 {
 		return nil
 	}
@@ -49,14 +46,48 @@ func InsertDataInTable(table string, Buf []byte) error {
 		rows = append(rows, row)
 	}
 
-	_, err = pool.CopyFrom(
-		context.Background(),
-		pgx.Identifier{"budgetbase", table},
-		cols,
-		pgx.CopyFromRows(rows),
-	)
-	if err != nil {
-		log.Printf("❌ insert %s: %v", table, err)
+	return InsertRowsByTransaction(table, cols, rows)
+}
+
+func InsertRowsByTransaction(table string, columns []string, rows [][]interface{}) error {
+	pool := connect.GetPool()
+	ctx := context.Background()
+
+	if len(rows) == 0 {
+		return nil
 	}
-	return err
+
+	placeholders := make([]string, len(columns))
+	for i := range columns {
+		placeholders[i] = fmt.Sprintf("$%d", i+1)
+	}
+
+	query := fmt.Sprintf(
+		`INSERT INTO budgetbase.%s (%s) VALUES (%s)`,
+		table,
+		strings.Join(columns, ", "),
+		strings.Join(placeholders, ", "),
+	)
+
+	for i, row := range rows {
+
+		tx, err := pool.Begin(ctx)
+		if err != nil {
+			log.Printf("cannot start transaction for row %d: %v", i+1, err)
+			continue
+		}
+
+		_, err = tx.Exec(ctx, query, row...)
+		if err != nil {
+			log.Printf("row %d failed for table %s: %v", i+1, table, err)
+			_ = tx.Rollback(ctx)
+			continue
+		}
+
+		if err := tx.Commit(ctx); err != nil {
+			log.Printf("commit failed for row %d (table %s): %v", i+1, table, err)
+		}
+	}
+
+	return nil
 }
