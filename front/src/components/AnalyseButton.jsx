@@ -7,7 +7,7 @@ export default function AnalyzeButton({ onAnalyze }) {
         onClick={onAnalyze}
         className="px-6 py-3 bg-blue-600 text-white rounded-xl shadow hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 transition"
       >
-        Analyser
+        Afficher l'analyse
       </button>
     </div>
   );
