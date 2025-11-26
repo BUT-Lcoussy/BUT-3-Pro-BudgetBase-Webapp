@@ -8,6 +8,7 @@ import Notification from "../components/Notification";
 export default function UploadPage() {
   const [files, setFiles] = useState([]);
   const [notification, setNotification] = useState(null);
+  const [loading, setLoading] = useState(false); // 👈 loader
 
   const onDrop = async (acceptedFiles) => {
     const csvFiles = acceptedFiles.filter((file) =>
@@ -31,6 +32,8 @@ export default function UploadPage() {
       }
     });
 
+    setLoading(true); // 👈 activation du loader
+
     try {
       const response = await fetch("/api/v1/upload", {
         method: "POST",
@@ -46,6 +49,8 @@ export default function UploadPage() {
     } catch (err) {
       console.error(err);
       alert("⚠️ Impossible d’envoyer les fichiers au backend");
+    } finally {
+      setLoading(false); // 👈 désactivation du loader
     }
   };
 
@@ -53,10 +58,20 @@ export default function UploadPage() {
     onDrop,
     accept: { "text/csv": [".csv"] },
     multiple: true,
+    disabled: loading, // 👈 Empêche l'action pendant un upload
   });
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="relative flex flex-col items-center">
+
+      {/* 🔵 L'overlay loader global */}
+      {loading && (
+        <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col justify-center items-center z-50">
+          <div className="w-12 h-12 border-4 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
+          <p className="mt-4 text-gray-700 font-medium">Traitement en cours...</p>
+        </div>
+      )}
+
       <DropzoneArea
         getRootProps={getRootProps}
         getInputProps={getInputProps}
