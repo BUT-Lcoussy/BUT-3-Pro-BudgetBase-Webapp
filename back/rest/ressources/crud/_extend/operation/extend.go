@@ -6,11 +6,11 @@ import (
 )
 
 type OperationExtend struct {
-	*_extend.Extend[*models.Operation]
+	*_extend.Extend[models.Operation, *models.Operation]
 }
 
 func NewOperationExtend() *OperationExtend {
 	return &OperationExtend{
-		_extend.NewExtendCrud(&models.Operation{}),
+		_extend.NewExtendCrud[models.Operation, *models.Operation](&models.Operation{}),
 	}
 }

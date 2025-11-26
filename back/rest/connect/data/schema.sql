@@ -1,17 +1,17 @@
---DROP TABLE IF EXISTS budgetbase.op_budget_entity CASCADE;
---DROP TABLE IF EXISTS budgetbase.op_analysis_category CASCADE;
---DROP TABLE IF EXISTS budgetbase.budget_entity CASCADE;
---DROP TYPE  IF EXISTS budgetbase.be_crb CASCADE;
---DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
---DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
---DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.op_budget_entity CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.op_analysis_category CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.budget_entity CASCADE;
+-- DROP TYPE  IF EXISTS budgetbase.be_crb CASCADE;
+-- DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
+-- DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
+-- DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
 
---DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
---DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
---DROP TABLE IF EXISTS budgetbase.analysis CASCADE;
---DROP TABLE IF EXISTS budgetbase.operation CASCADE;
---DROP TABLE IF EXISTS budgetbase.mission CASCADE;
---DROP TABLE IF EXISTS budgetbase.ej CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.analysis CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.operation CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.mission CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.ej CASCADE;
 
 -- =======================
 -- Schema budgetbase

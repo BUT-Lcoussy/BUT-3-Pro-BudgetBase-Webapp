@@ -11,9 +11,9 @@ import (
 )
 
 type OperationAcjoinedAc struct {
-	AcID        int64   `db:"ac_id"`
+	AcID        string  `db:"ac_id"`
 	OpID        string  `db:"op_id"`
-	ID          int64   `db:"id"`
+	ID          string  `db:"id"`
 	Year        string  `db:"year"`
 	Category    string  `db:"category"`
 	OperationNb int64   `db:"operation_nb"`
@@ -60,7 +60,6 @@ type OperationBejoinedBe struct {
 	BeID  string `db:"be_id"`
 	OpID  string `db:"op_id"`
 	Ae    string `db:"ae"`
-	ID    string `db:"id"`
 	Crb   string `db:"crb"`
 	So    string `db:"so"`
 	SubSo string `db:"sub_so"`
@@ -71,7 +70,7 @@ func getBudgetEntitiesByOperation(operation *models.Operation) error {
 	rows, err := pool.Query(
 		context.Background(),
 		`SELECT obe.be_id, obe.op_id, obe.ae,
-		        be.id, be.crb, be.so, be.sub_so
+		        be.crb, be.so, be.sub_so
 		 FROM budgetbase.op_budget_entity obe
 		 JOIN budgetbase.budget_entity be ON be.id = obe.be_id
 		 WHERE obe.op_id = $1`,
@@ -94,7 +93,7 @@ func getBudgetEntitiesByOperation(operation *models.Operation) error {
 			OpID: r.OpID,
 			Ae:   r.Ae,
 			BudgetEntity: &models.BudgetEntity{
-				ID:    r.ID,
+				ID:    r.BeID,
 				Crb:   r.Crb,
 				So:    r.So,
 				SubSO: r.SubSo,

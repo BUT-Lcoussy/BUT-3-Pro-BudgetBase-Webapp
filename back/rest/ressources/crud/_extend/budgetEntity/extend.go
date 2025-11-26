@@ -6,11 +6,11 @@ import (
 )
 
 type BudgetEntityExtend struct {
-	*_extend.Extend[*models.BudgetEntity]
+	*_extend.Extend[models.BudgetEntity, *models.BudgetEntity]
 }
 
 func NewBudgetEntityExtend() *BudgetEntityExtend {
 	return &BudgetEntityExtend{
-		_extend.NewExtendCrud(&models.BudgetEntity{}),
+		_extend.NewExtendCrud[models.BudgetEntity, *models.BudgetEntity](&models.BudgetEntity{}),
 	}
 }

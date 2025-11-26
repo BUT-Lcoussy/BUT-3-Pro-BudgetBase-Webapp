@@ -14,7 +14,6 @@ func (e *OperationExtend) List(ctx context.Context, pool *pgxpool.Pool) ([]*mode
 	if err != nil {
 		return nil, fmt.Errorf("default Get failed: %w", err)
 	}
-	return opSlice, nil
 
 	ids := make([]string, len(opSlice))
 	for i, op := range opSlice {

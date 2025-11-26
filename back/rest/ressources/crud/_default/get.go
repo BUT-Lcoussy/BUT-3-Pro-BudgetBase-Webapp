@@ -2,13 +2,14 @@ package _default
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func (d *DefaultCrud[T]) Get(ctx context.Context, pool *pgxpool.Pool, id string) error {
+func (d *DefaultCrud[T, PT]) Get(ctx context.Context, pool *pgxpool.Pool, id string) error {
 	d.Target.SetID(id)
 
 	query := fmt.Sprintf(
@@ -17,15 +18,19 @@ func (d *DefaultCrud[T]) Get(ctx context.Context, pool *pgxpool.Pool, id string)
 		d.Target.GetPKColumn(),
 	)
 
-	rows, err := pool.Query(ctx, query, id)
+	rows, err := d.Pool.Query(ctx, query, id)
 	if err != nil {
 		return err
 	}
 
-	d.Target, err = pgx.CollectOneRow(rows, pgx.RowToStructByName[T])
+	val, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[T])
 	if err != nil {
-		return fmt.Errorf("CollectRow error: %v", err)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("no analysis found: %w", err)
+		}
+		return fmt.Errorf("CollectRow error: %w", err)
 	}
 
-	return err
+	d.Target = &val
+	return nil
 }

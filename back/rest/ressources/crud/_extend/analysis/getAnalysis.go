@@ -11,9 +11,7 @@ import (
 )
 
 type AnalysisAcjoinedAc struct {
-	AcID        int64   `db:"ac_id"`
-	OpID        string  `db:"op_id"`
-	ID          int64   `db:"id"`
+	ID          string  `db:"id"`
 	Year        string  `db:"year"`
 	Category    string  `db:"category"`
 	OperationNb int64   `db:"operation_nb"`
@@ -32,6 +30,7 @@ func getAnalysisCategoryByAnalysis(analysis *models.Analysis) error {
 	if err != nil {
 		return fmt.Errorf("query analysis category: %w", err)
 	}
+
 	defer rows.Close()
 
 	acRows, err := pgx.CollectRows(rows, pgx.RowToStructByName[AnalysisAcjoinedAc])
@@ -49,7 +48,6 @@ func getAnalysisCategoryByAnalysis(analysis *models.Analysis) error {
 			TotalAE:     r.TotalAE,
 		})
 	}
-
 	if len(resultAc) > 0 {
 		analysis.Categories = &resultAc
 	}
