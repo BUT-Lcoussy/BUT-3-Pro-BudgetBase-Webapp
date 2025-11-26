@@ -26,7 +26,6 @@ export default function HomePage() {
     try {
       const url = `/api/v1/fetch_analyse?year=${encodeURIComponent(selectedYear)}`;
       const response = await fetch(url);
-
       if (!response.ok) {
         setNotification("Il n'y a pas de données pour cette année.");
         setTables([]);
@@ -36,13 +35,18 @@ export default function HomePage() {
       const result = await response.json();
       const newTables = [];
 
-      if (result.categories_with_sum) {
-        const decodedCsv = decodeBase64ToText(result.categories_with_sum);
-        const parsedData = parseCsv(decodedCsv);
+      if (result.analyse) {
+        let categories = []
+        result.analyse.categories.forEach(aCategory => {
+          categories.push({
+            'Categorie': aCategory.category,
+            'Montant Total': aCategory.total_ae
+          })
+        });
 
         newTables.push({
-          name: "Catégories avec les sommes des montants",
-          data: parsedData,
+          name: `Analyse de l'année ${result.analyse.year}`,
+          data: categories
         });
       }
 
@@ -69,7 +73,7 @@ export default function HomePage() {
 
     try {
       const url = `/api/v1/categorize?year=${encodeURIComponent(selectedYear)}`;
-      const response = await fetch(url, { method: "POST" });
+      const response = await fetch(url, { method: "GET" });
 
       if (!response.ok) {
         setNotification("Erreur lors de la catégorisation.");

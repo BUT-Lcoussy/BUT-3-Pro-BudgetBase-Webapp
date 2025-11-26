@@ -33,7 +33,7 @@ export default defineConfig({
             target: "http://localhost:8080",
             changeOrigin: true,
           },
-          "/api/v1/dates": {
+          "/api/v1/fetch_analyse": {
             target: "http://localhost:8080",
             changeOrigin: true,
           }
