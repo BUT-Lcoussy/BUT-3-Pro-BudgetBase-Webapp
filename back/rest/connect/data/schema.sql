@@ -35,21 +35,21 @@ BEGIN
     END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'scan_categories') THEN
         CREATE TYPE scan_categories AS ENUM (
-            'Mobilier et Aménagement',
-            'Restauration',
-            'Matériel informatique',
-            'Maintenance et Travaux',
-            'Déplacements - Train',
-            'Déplacements - Location véhicule',
-            'Autre',
-            'Fournitures de bureau',
-            'Formations et Inscriptions',
-            'Livres et Documentation',
-            'Impression et Communication',
-            'Licences et Logiciels',
-            'Événements et Colloques',
-            'Déplacements - Etudiants',
-            'Hébergement - Hôtel',
+            'Autre', 
+            'Déplacements - Location véhicule', 
+            'Déplacements - Train', 
+            'Formations et Inscriptions', 
+            'Fournitures de bureau', 
+            'Hébergement - Hôtel', 
+            'Impression et Communication', 
+            'Licences et Logiciels', 
+            'Livres et Documentation', 
+            'Maintenance et Travaux', 
+            'Matériel informatique', 
+            'Mobilier et Aménagement', 
+            'Restauration', 
+            'Événements et Colloques', 
+            'Déplacements - Etudiants', 
             'Missions - Enseignants'
         );
     END IF;
