@@ -6,6 +6,7 @@ import AnalysisTable from "../components/AnalysisTable";
 import Notification from "../components/Notification";
 import DateRangePicker from "../components/DateRangePicker";
 import DetailButton from "../components/DetailButton";
+import AnalyseGraph from "../components/AnalyseGraph";   // ⬅️ Ajout
 
 export default function HomePage({ year, setYear }) {
   const [categories, setCategories] = useState([]);
@@ -55,7 +56,6 @@ try {
       setNotification("Erreur technique lors de l'analyse.");
     }
   };
-
 
   const handleCategorize = async () => {
     if (!localYear) return;
@@ -115,6 +115,10 @@ try {
             </div>
         )}
       </div>
+
+        {/* Graphique dynamique */}
+        <AnalyseGraph selectedYear={localYear} />
+        
     </div>
   );
 }
