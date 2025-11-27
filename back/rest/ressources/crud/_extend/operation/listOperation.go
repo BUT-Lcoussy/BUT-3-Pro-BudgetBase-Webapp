@@ -73,11 +73,11 @@ func (e *OperationExtend) ListByCategoryAndBudgetEntities(ctx context.Context, p
 	ac_id := fmt.Sprintf("%s/%s", year, category)
 	if len(bes) > 0 {
 		query = `
-			SELECT op.id
+			SELECT DISTINCT op.id
 			FROM budgetbase.operation op
 			JOIN budgetbase.op_budget_entity opbe on opbe.op_id = op.id
 			JOIN budgetbase.op_analysis_category opac on opac.op_id = op.id
-			WHERE opac.ac_id = $1 and opbe.be_id in ANY($2);
+			WHERE opac.ac_id = $1 and opbe.be_id = ANY($2);
 		`
 		rows, err = pool.Query(ctx, query, ac_id, bes)
 		if err != nil {
