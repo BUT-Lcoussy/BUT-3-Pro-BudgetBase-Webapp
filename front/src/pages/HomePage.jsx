@@ -117,7 +117,7 @@ try {
       </div>
 
         {/* Graphique dynamique */}
-        <AnalyseGraph selectedYear={selectedYear} />
+        <AnalyseGraph selectedYear={localYear} />
         
     </div>
   );
