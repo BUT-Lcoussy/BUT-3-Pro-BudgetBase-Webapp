@@ -54,8 +54,6 @@ export default function UploadPage() {
       formData.append(type, file);
     });
 
-    setLoading(true); // 👈 activation du loader
-
     try {
       const response = await fetch("/api/v1/upload", {
         method: "POST",
@@ -83,7 +81,6 @@ export default function UploadPage() {
     onDrop,
     accept: { "text/csv": [".csv"] },
     multiple: true,
-    disabled: loading, // 👈 Empêche l'action pendant un upload
   });
 
   return (
