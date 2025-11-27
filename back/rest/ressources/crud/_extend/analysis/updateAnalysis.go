@@ -10,14 +10,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func updateAnalysisTime(ctx context.Context, pool *pgxpool.Pool) (time.Time, error) {
+func updateAnalysisTime(ctx context.Context, pool *pgxpool.Pool, year string) (time.Time, error) {
 	query := `
 		UPDATE budgetbase.analysis
 		SET updated_at = $1
 		WHERE year = $2
 		RETURNING *;
 	`
-	row, err := pool.Query(ctx, query, time.Now())
+	row, err := pool.Query(ctx, query, time.Now(), year)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("update analysis updated time %s: %w", time.Now(), err)
 	}
@@ -59,7 +59,7 @@ func updateAnalysisCategories(ctx context.Context, pool *pgxpool.Pool, analysis 
 func (e *AnalysisExtend) Update(ctx context.Context, pool *pgxpool.Pool, analysis *models.Analysis) error {
 	var err error
 
-	if e.Target.UpdatedAt, err = updateAnalysisTime(ctx, pool); err != nil {
+	if e.Target.UpdatedAt, err = updateAnalysisTime(ctx, pool, analysis.Year); err != nil {
 		return fmt.Errorf("update analysis update time failed: %w", err)
 	}
 

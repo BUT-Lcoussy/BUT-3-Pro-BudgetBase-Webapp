@@ -10,8 +10,6 @@ import (
 )
 
 func (d *DefaultCrud[T, PT]) Get(ctx context.Context, pool *pgxpool.Pool, id string) error {
-	d.Target.SetID(id)
-
 	query := fmt.Sprintf(
 		"SELECT * FROM %s WHERE %s = $1",
 		d.Target.GetTableName(),

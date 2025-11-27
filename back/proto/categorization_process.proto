@@ -17,7 +17,8 @@ message Ej {
   repeated string liste_de_dates = 6;
   string ae = 7;
   string year = 8;
-  repeated BudgetEntity budget_entity = 9;
+  string op_id = 9;
+  repeated BudgetEntity budget_entity = 10;
 }
 
 message Mission {
@@ -27,7 +28,8 @@ message Mission {
   string missionnaire = 4;
   string ae = 5;
   string year = 6;
-  repeated BudgetEntity budget_entity = 7;
+  string op_id = 7;
+  repeated BudgetEntity budget_entity = 8;
 }
 
 message Analysis {
@@ -40,6 +42,7 @@ message Category {
   string category = 2;
   string operation_nb = 3;
   string total_ae = 4;
+  repeated string operation_ids = 5;
 }
 
 message BudgetEntity {

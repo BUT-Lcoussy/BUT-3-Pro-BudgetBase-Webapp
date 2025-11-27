@@ -1,0 +1,64 @@
+package routes
+
+import (
+	"fmt"
+	"net/http"
+	"net/url"
+
+	"workbench/budgetBase/rest/ressources/crud/_extend/analysis"
+	budgetentity "workbench/budgetBase/rest/ressources/crud/_extend/budgetEntity"
+	"workbench/budgetBase/rest/ressources/crud/_extend/operation"
+	"workbench/budgetBase/rest/ressources/hub"
+
+	"github.com/gin-gonic/gin"
+)
+
+func FetchAnalyseDetailled(c *gin.Context) {
+	year := c.Param("year")
+
+	analyseHub := hub.GetContextHub[analysis.AnalysisExtend](c, "analysis")
+	budgetEntityHub := hub.GetContextHub[budgetentity.BudgetEntityExtend](c, "budget_entity")
+
+	if err := analyseHub.Get(c, analyseHub.Pool, year); err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": fmt.Errorf("no analysis found for %s: %w", year, err),
+		})
+		return
+	}
+
+	bes, err := budgetEntityHub.List(c, budgetEntityHub.Pool)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": fmt.Errorf("no budget entity found: %w", err),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"analyse":         analyseHub.Target,
+		"budget_entities": bes,
+	})
+}
+
+func FetchFilteredDetailledCategory(c *gin.Context) {
+	year := c.Param("year")
+	category, _ := url.QueryUnescape(c.Param("category"))
+	bes := c.QueryArray("be")
+	for i, be := range bes {
+		bes[i], _ = url.QueryUnescape(be)
+	}
+
+	operationHub := hub.GetContextHub[operation.OperationExtend](c, "operation")
+
+	filteredOps, err := operationHub.ListByCategoryAndBudgetEntities(c, operationHub.Pool, year, category, bes)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": fmt.Errorf("no operations found for %s", year),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"operations": filteredOps,
+	})
+}

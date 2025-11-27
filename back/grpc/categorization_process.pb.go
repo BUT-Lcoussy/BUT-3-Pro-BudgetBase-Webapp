@@ -31,7 +31,8 @@ type Ej struct {
 	ListeDeDates  []string               `protobuf:"bytes,6,rep,name=liste_de_dates,json=listeDeDates,proto3" json:"liste_de_dates,omitempty"`
 	Ae            string                 `protobuf:"bytes,7,opt,name=ae,proto3" json:"ae,omitempty"`
 	Year          string                 `protobuf:"bytes,8,opt,name=year,proto3" json:"year,omitempty"`
-	BudgetEntity  []*BudgetEntity        `protobuf:"bytes,9,rep,name=budget_entity,json=budgetEntity,proto3" json:"budget_entity,omitempty"`
+	OpId          string                 `protobuf:"bytes,9,opt,name=op_id,json=opId,proto3" json:"op_id,omitempty"`
+	BudgetEntity  []*BudgetEntity        `protobuf:"bytes,10,rep,name=budget_entity,json=budgetEntity,proto3" json:"budget_entity,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -122,6 +123,13 @@ func (x *Ej) GetYear() string {
 	return ""
 }
 
+func (x *Ej) GetOpId() string {
+	if x != nil {
+		return x.OpId
+	}
+	return ""
+}
+
 func (x *Ej) GetBudgetEntity() []*BudgetEntity {
 	if x != nil {
 		return x.BudgetEntity
@@ -137,7 +145,8 @@ type Mission struct {
 	Missionnaire  string                 `protobuf:"bytes,4,opt,name=missionnaire,proto3" json:"missionnaire,omitempty"`
 	Ae            string                 `protobuf:"bytes,5,opt,name=ae,proto3" json:"ae,omitempty"`
 	Year          string                 `protobuf:"bytes,6,opt,name=year,proto3" json:"year,omitempty"`
-	BudgetEntity  []*BudgetEntity        `protobuf:"bytes,7,rep,name=budget_entity,json=budgetEntity,proto3" json:"budget_entity,omitempty"`
+	OpId          string                 `protobuf:"bytes,7,opt,name=op_id,json=opId,proto3" json:"op_id,omitempty"`
+	BudgetEntity  []*BudgetEntity        `protobuf:"bytes,8,rep,name=budget_entity,json=budgetEntity,proto3" json:"budget_entity,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -214,6 +223,13 @@ func (x *Mission) GetYear() string {
 	return ""
 }
 
+func (x *Mission) GetOpId() string {
+	if x != nil {
+		return x.OpId
+	}
+	return ""
+}
+
 func (x *Mission) GetBudgetEntity() []*BudgetEntity {
 	if x != nil {
 		return x.BudgetEntity
@@ -279,6 +295,7 @@ type Category struct {
 	Category      string                 `protobuf:"bytes,2,opt,name=category,proto3" json:"category,omitempty"`
 	OperationNb   string                 `protobuf:"bytes,3,opt,name=operation_nb,json=operationNb,proto3" json:"operation_nb,omitempty"`
 	TotalAe       string                 `protobuf:"bytes,4,opt,name=total_ae,json=totalAe,proto3" json:"total_ae,omitempty"`
+	OperationIds  []string               `protobuf:"bytes,5,rep,name=operation_ids,json=operationIds,proto3" json:"operation_ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -339,6 +356,13 @@ func (x *Category) GetTotalAe() string {
 		return x.TotalAe
 	}
 	return ""
+}
+
+func (x *Category) GetOperationIds() []string {
+	if x != nil {
+		return x.OperationIds
+	}
+	return nil
 }
 
 type BudgetEntity struct {
@@ -537,7 +561,7 @@ var File_categorization_process_proto protoreflect.FileDescriptor
 
 const file_categorization_process_proto_rawDesc = "" +
 	"\n" +
-	"\x1ccategorization_process.proto\x12\x17categorizationprocessor\"\xac\x02\n" +
+	"\x1ccategorization_process.proto\x12\x17categorizationprocessor\"\xc1\x02\n" +
 	"\x02Ej\x12\x1b\n" +
 	"\tnumero_ej\x18\x01 \x01(\tR\bnumeroEj\x12#\n" +
 	"\rdate_creation\x18\x02 \x01(\tR\fdateCreation\x12\x12\n" +
@@ -546,24 +570,28 @@ const file_categorization_process_proto_rawDesc = "" +
 	"\alibelle\x18\x05 \x01(\tR\alibelle\x12$\n" +
 	"\x0eliste_de_dates\x18\x06 \x03(\tR\flisteDeDates\x12\x0e\n" +
 	"\x02ae\x18\a \x01(\tR\x02ae\x12\x12\n" +
-	"\x04year\x18\b \x01(\tR\x04year\x12J\n" +
-	"\rbudget_entity\x18\t \x03(\v2%.categorizationprocessor.BudgetEntityR\fbudgetEntity\"\xe9\x01\n" +
+	"\x04year\x18\b \x01(\tR\x04year\x12\x13\n" +
+	"\x05op_id\x18\t \x01(\tR\x04opId\x12J\n" +
+	"\rbudget_entity\x18\n" +
+	" \x03(\v2%.categorizationprocessor.BudgetEntityR\fbudgetEntity\"\xfe\x01\n" +
 	"\aMission\x12\x1a\n" +
 	"\bexercice\x18\x01 \x01(\tR\bexercice\x12\x18\n" +
 	"\alibelle\x18\x02 \x01(\tR\alibelle\x12\x14\n" +
 	"\x05motif\x18\x03 \x01(\tR\x05motif\x12\"\n" +
 	"\fmissionnaire\x18\x04 \x01(\tR\fmissionnaire\x12\x0e\n" +
 	"\x02ae\x18\x05 \x01(\tR\x02ae\x12\x12\n" +
-	"\x04year\x18\x06 \x01(\tR\x04year\x12J\n" +
-	"\rbudget_entity\x18\a \x03(\v2%.categorizationprocessor.BudgetEntityR\fbudgetEntity\"]\n" +
+	"\x04year\x18\x06 \x01(\tR\x04year\x12\x13\n" +
+	"\x05op_id\x18\a \x01(\tR\x04opId\x12J\n" +
+	"\rbudget_entity\x18\b \x03(\v2%.categorizationprocessor.BudgetEntityR\fbudgetEntity\"]\n" +
 	"\bAnalysis\x12\x12\n" +
 	"\x04year\x18\x01 \x01(\tR\x04year\x12=\n" +
-	"\bcategory\x18\x02 \x03(\v2!.categorizationprocessor.CategoryR\bcategory\"t\n" +
+	"\bcategory\x18\x02 \x03(\v2!.categorizationprocessor.CategoryR\bcategory\"\x99\x01\n" +
 	"\bCategory\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\bcategory\x18\x02 \x01(\tR\bcategory\x12!\n" +
 	"\foperation_nb\x18\x03 \x01(\tR\voperationNb\x12\x19\n" +
-	"\btotal_ae\x18\x04 \x01(\tR\atotalAe\".\n" +
+	"\btotal_ae\x18\x04 \x01(\tR\atotalAe\x12#\n" +
+	"\roperation_ids\x18\x05 \x03(\tR\foperationIds\".\n" +
 	"\fBudgetEntity\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x0e\n" +
 	"\x02ae\x18\x02 \x01(\tR\x02ae\"t\n" +

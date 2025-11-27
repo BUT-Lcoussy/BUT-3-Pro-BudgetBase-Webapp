@@ -48,8 +48,14 @@ func main() {
 		v1 := api.Group("/v1")
 		{
 			v1.POST("/upload", routes.Upload)
-			v1.GET("/categorize", routes.Categorize)
-			v1.GET("/fetch_analyse", routes.FetchAnalyse)
+			v1.GET("/categorize/:year", routes.Categorize)
+			v1.GET("/delete/operation/:id", routes.DeleteOperation)
+			analysis := v1.Group("/analyse")
+			{
+				analysis.GET("/:year", routes.FetchAnalyse)
+				analysis.GET("/:year/detail", routes.FetchAnalyseDetailled)
+				analysis.GET("/:year/detail/:category", routes.FetchFilteredDetailledCategory)
+			}
 		}
 	}
 
