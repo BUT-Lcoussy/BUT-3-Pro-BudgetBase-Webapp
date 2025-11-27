@@ -10,7 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func (d *DefaultCrud[T]) Create(ctx context.Context, pool *pgxpool.Pool) error {
+func (d *DefaultCrud[T, PT]) Create(ctx context.Context, pool *pgxpool.Pool) error {
 	cols, vals := extractTagsAndValues(d.Target)
 	if len(cols) == 0 {
 		return errors.New("no db tags found")
@@ -33,6 +33,11 @@ func (d *DefaultCrud[T]) Create(ctx context.Context, pool *pgxpool.Pool) error {
 		return fmt.Errorf("insert failed: %w", err)
 	}
 
-	d.Target, err = pgx.CollectOneRow(rows, pgx.RowToStructByName[T])
-	return err
+	val, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[T])
+	if err != nil {
+		return fmt.Errorf("CollectRow error: %v", err)
+	}
+
+	d.Target = &val
+	return nil
 }

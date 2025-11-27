@@ -8,12 +8,23 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func (d *DefaultCrud[T]) List(ctx context.Context, pool *pgxpool.Pool) ([]T, error) {
+func (d *DefaultCrud[T, PT]) List(ctx context.Context, pool *pgxpool.Pool) ([]PT, error) {
 	query := fmt.Sprintf("SELECT * FROM %s", d.Target.GetTableName())
 
 	rows, err := pool.Query(ctx, query)
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, pgx.RowToStructByName[T])
+
+	structs, err := pgx.CollectRows(rows, pgx.RowToStructByName[T])
+	if err != nil {
+		return nil, err
+	}
+
+	ptrs := make([]PT, len(structs))
+	for i := range structs {
+		ptrs[i] = PT(&structs[i])
+	}
+
+	return ptrs, nil
 }

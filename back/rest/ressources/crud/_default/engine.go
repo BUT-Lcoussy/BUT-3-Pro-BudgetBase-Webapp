@@ -16,14 +16,20 @@ type DataModel interface {
 	SetID(id string)
 }
 
-type DefaultCrud[T DataModel] struct {
-	Target T
+type DefaultCrud[T any, PT interface {
+	*T
+	DataModel
+}] struct {
+	Target PT
 	Pool   *pgxpool.Pool
 	Ctx    context.Context
 }
 
-func NewDefaultCrud[T DataModel](target T) *DefaultCrud[T] {
-	return &DefaultCrud[T]{
+func NewDefaultCrud[T any, PT interface {
+	*T
+	DataModel
+}](target PT) *DefaultCrud[T, PT] {
+	return &DefaultCrud[T, PT]{
 		Target: target,
 		Pool:   connect.GetPool(),
 		Ctx:    context.Background(),

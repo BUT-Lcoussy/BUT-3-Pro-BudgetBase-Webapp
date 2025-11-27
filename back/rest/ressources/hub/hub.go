@@ -10,7 +10,7 @@ import (
 )
 
 type HubService interface {
-	GetTableName() string
+	GetStructName() string
 }
 
 type Hub struct {
@@ -52,7 +52,7 @@ func GetContextHub[T any](c *gin.Context, key string) *T {
 
 func ContextHubMiddleware(service HubService) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		c.Set(service.GetTableName(), service)
+		c.Set(service.GetStructName(), service)
 		c.Next()
 	}
 }

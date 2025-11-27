@@ -66,7 +66,7 @@ type Mission struct {
 type OperationLink interface{}
 
 type AnalysisCategory struct {
-	ID          int64   `json:"id" db:"id"`
+	ID          string  `json:"id" db:"id"`
 	Year        string  `json:"year" db:"year"`
 	Category    string  `json:"category" db:"category"`
 	OperationNb int64   `json:"operation_nb" db:"operation_nb"`
@@ -82,11 +82,11 @@ type OpBudgetEntity struct {
 	BeID         string        `json:"be_id" db:"be_id"`
 	OpID         string        `json:"op_id" db:"op_id"`
 	Ae           string        `json:"ae" db:"ae"`
-	BudgetEntity *BudgetEntity `json:"budget_entity"`
+	BudgetEntity *BudgetEntity `json:"budget_entity" db:"-"`
 }
 
 type OpAnalysisCategory struct {
-	AcID             int64             `json:"ac_id" db:"ac_id"`
+	AcID             string            `json:"ac_id" db:"ac_id"`
 	OpID             string            `json:"op_id" db:"op_id"`
-	AnalysisCategory *AnalysisCategory `json:"analysis_category"`
+	AnalysisCategory *AnalysisCategory `json:"analysis_category" db:"-"`
 }

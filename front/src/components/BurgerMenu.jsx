@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 
-export default function BurgerMenu({ open, onClose }) {
+export default function BurgerMenu({ open, onClose, selectedDate }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -33,7 +33,7 @@ export default function BurgerMenu({ open, onClose }) {
         <nav className="p-4 flex flex-col gap-3">
           <Link to="/" onClick={onClose} className="px-4 py-2 rounded-full border">Home</Link>
           <Link to="/upload" onClick={onClose} className="px-4 py-2 rounded-full border">Ajouter un Fichier</Link>
-          <Link to="/entities" onClick={onClose} className="px-4 py-2 rounded-full border">Menu Entités Budgétaires</Link>
+          <Link to={`/${selectedDate}/detail`} onClick={onClose} className="px-4 py-2 rounded-full border">Menu Entités Budgétaires</Link>
         </nav>
       </aside>
     </>

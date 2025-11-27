@@ -25,18 +25,22 @@ export default defineConfig({
   server: {
     proxy: isDev
       ? {
-          "/api/v1/upload": {
-            target: "http://localhost:8080",
-            changeOrigin: true,
-          },
-          "/api/v1/categorize": {
-            target: "http://localhost:8080",
-            changeOrigin: true,
-          },
-          "/api/v1/dates": {
+          "/api/v1": {
             target: "http://localhost:8080",
             changeOrigin: true,
           }
+          // "/api/v1/upload": {
+          //   target: "http://localhost:8080",
+          //   changeOrigin: true,
+          // },
+          // "/api/v1/categorize": {
+          //   target: "http://localhost:8080",
+          //   changeOrigin: true,
+          // },
+          // "/api/v1/fetch_analyse": {
+          //   target: "http://localhost:8080",
+          //   changeOrigin: true,
+          // }
         }
       : {},
   },  

@@ -17,6 +17,11 @@ type operation struct {
 	*pb.Operation
 }
 
+type OpIdsByCategory struct {
+	CategoryId string
+	OpIds      []string
+}
+
 func mapBudgetEntities(bes []models.OpBudgetEntity) []*pb.BudgetEntity {
 	res := make([]*pb.BudgetEntity, len(bes))
 	for i, be := range bes {
@@ -45,6 +50,8 @@ func (o *operation) mapOpLinkWithEj(element models.Operation) {
 		Libelle:      ejModel.Libelle,
 		ListeDeDates: ejModel.ListeDeDates,
 		Ae:           ejModel.Ae,
+		Year:         element.Year,
+		OpId:         element.ID,
 		BudgetEntity: mapBudgetEntities(*element.BudgetEntities),
 	})
 }
@@ -64,12 +71,16 @@ func (o *operation) mapOpLinkWithMission(element models.Operation) {
 		Motif:        missionModel.Motif,
 		Missionnaire: missionModel.Missionnaire,
 		Ae:           missionModel.Montant,
+		Year:         element.Year,
+		OpId:         element.ID,
 		BudgetEntity: mapBudgetEntities(*element.BudgetEntities),
 	})
 }
 
 func listOpToProtocModel(operations []*models.Operation) *operation {
-	listToCategorize := &operation{}
+	listToCategorize := &operation{
+		Operation: &pb.Operation{},
+	}
 
 	for _, element := range operations {
 		switch {
@@ -81,19 +92,20 @@ func listOpToProtocModel(operations []*models.Operation) *operation {
 			log.Panicf("Can't find linking element for operation %s", element.ID)
 		}
 	}
-
 	return listToCategorize
 }
 
-func protocAnalyseToDb(pbAnalysis *pb.Analysis) *models.Analysis {
+func protocAnalyseToDb(pbAnalysis *pb.Analysis) (*models.Analysis, []OpIdsByCategory) {
 	if pbAnalysis == nil {
-		return nil
+		return nil, nil
 	}
 
 	dbAnalysis := &models.Analysis{
 		Year:       pbAnalysis.Year,
 		Categories: &[]models.AnalysisCategory{},
 	}
+
+	opIds := []OpIdsByCategory{}
 
 	for _, c := range pbAnalysis.Category {
 		if c == nil {
@@ -109,6 +121,7 @@ func protocAnalyseToDb(pbAnalysis *pb.Analysis) *models.Analysis {
 			totalAE = ae
 		}
 		category := models.AnalysisCategory{
+			ID:          c.Id,
 			Year:        pbAnalysis.Year,
 			Category:    c.Category,
 			OperationNb: operationNb,
@@ -116,12 +129,16 @@ func protocAnalyseToDb(pbAnalysis *pb.Analysis) *models.Analysis {
 		}
 
 		*dbAnalysis.Categories = append(*dbAnalysis.Categories, category)
-	}
 
-	return dbAnalysis
+		opIds = append(opIds, OpIdsByCategory{
+			CategoryId: c.Id,
+			OpIds:      c.OperationIds,
+		})
+	}
+	return dbAnalysis, opIds
 }
 
-func RequestCategorizationProcess(conn *grpc.ClientConn, c *gin.Context, operations []*models.Operation) (*models.Analysis, error) {
+func RequestCategorizationProcess(conn *grpc.ClientConn, c *gin.Context, operations []*models.Operation) (*models.Analysis, []OpIdsByCategory, error) {
 	client := pb.NewCategorizationProcessClient(conn)
 
 	resp, err := client.ProcessCategorization(context.Background(), &pb.CategorizationRequest{
@@ -130,8 +147,9 @@ func RequestCategorizationProcess(conn *grpc.ClientConn, c *gin.Context, operati
 	if err != nil {
 		log.Println("grpc call failed:", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "grpc call failed"})
-		return nil, err
+		return nil, nil, err
 	}
 
-	return protocAnalyseToDb(resp.Analysis), nil
+	anAnalysis, ids := protocAnalyseToDb(resp.Analysis)
+	return anAnalysis, ids, nil
 }

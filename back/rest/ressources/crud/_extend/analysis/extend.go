@@ -6,11 +6,11 @@ import (
 )
 
 type AnalysisExtend struct {
-	*_extend.Extend[*models.Analysis]
+	*_extend.Extend[models.Analysis, *models.Analysis]
 }
 
 func NewAnalysisExtend() *AnalysisExtend {
 	return &AnalysisExtend{
-		_extend.NewExtendCrud(&models.Analysis{}),
+		_extend.NewExtendCrud[models.Analysis, *models.Analysis](&models.Analysis{}),
 	}
 }

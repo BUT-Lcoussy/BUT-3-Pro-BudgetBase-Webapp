@@ -2,11 +2,13 @@ import React, { useState } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 
 import HomePage from "./pages/HomePage";
+import AnalyseDetailPage from "./pages/AnalyseDetailPage";
 import UploadPage from "./pages/UploadPage";
 import BurgerMenu from "./components/BurgerMenu";
 
 function App() {
   const [isBurgerOpen, setIsBurgerOpen] = useState(false);
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
 
   return (
     <div className="min-h-screen bg-gray-50 relative">
@@ -36,13 +38,14 @@ function App() {
       </button>
 
       {/* --- MENU BURGER GLOBAL --- */}
-      <BurgerMenu open={isBurgerOpen} onClose={() => setIsBurgerOpen(false)} />
+      <BurgerMenu open={isBurgerOpen} onClose={() => setIsBurgerOpen(false)} selectedDate={selectedYear}/>
 
       {/* --- ROUTES --- */}
 
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<HomePage year={selectedYear} setYear={setSelectedYear}/>} />
           <Route path="/upload" element={<UploadPage />} />
+          <Route path="/:year/detail" element={<AnalyseDetailPage year={selectedYear} setYear={setSelectedYear}/>} />
         </Routes>
 
     </div>

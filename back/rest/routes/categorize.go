@@ -17,7 +17,7 @@ import (
 )
 
 func Categorize(c *gin.Context) {
-	year := c.Query("year")
+	year := c.Param("year")
 
 	log.Printf("Categorize called %s year\n", year)
 
@@ -44,7 +44,7 @@ func Categorize(c *gin.Context) {
 	}
 	defer conn.Close()
 
-	analysis, err := grpcClient.RequestCategorizationProcess(conn, c, list)
+	analysis, opIdsByCategories, err := grpcClient.RequestCategorizationProcess(conn, c, list)
 	if err != nil {
 		log.Println("❌ cannot request grpc:", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "grpc request failed"})
@@ -57,6 +57,15 @@ func Categorize(c *gin.Context) {
 		c.AbortWithError(http.StatusInternalServerError, fmt.Errorf("can't update analysis of %s year", year))
 		return
 	}
+
+	for _, category := range opIdsByCategories {
+		if err = operationHub.LinkToCategory(c, operationHub.Pool, category); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			c.AbortWithError(http.StatusInternalServerError, fmt.Errorf("can't link operations of %s category", category.CategoryId))
+			return
+		}
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"analysis": analysis,
 	})

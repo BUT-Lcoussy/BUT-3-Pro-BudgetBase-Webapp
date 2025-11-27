@@ -13,6 +13,8 @@ front/dist
 front/dist-ssr
 front/*.local
 
+*.json
+
 # Editor directories and files
 # .vscode/*
 !.vscode/extensions.json
