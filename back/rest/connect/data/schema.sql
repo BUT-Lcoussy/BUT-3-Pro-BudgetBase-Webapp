@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS operation (
         END
     ) STORED,
 
-    ae TEXT,
+    ae NUMERIC DEFAULT 0,
     year TEXT NOT NULL,
 
     PRIMARY KEY (id),
@@ -182,7 +182,7 @@ CREATE TABLE IF NOT EXISTS mission_ej (
 CREATE TABLE IF NOT EXISTS op_budget_entity (
     be_id TEXT NOT NULL,
     op_id TEXT NOT NULL,
-    ae Text NOT NULL,
+    ae NUMERIC DEFAULT 0,
     PRIMARY KEY (be_id, op_id),
     CONSTRAINT fk_be FOREIGN KEY (be_id) REFERENCES budget_entity(id) ON DELETE CASCADE,
     CONSTRAINT fk_op FOREIGN KEY (op_id) REFERENCES operation(id) ON DELETE CASCADE
@@ -206,14 +206,19 @@ CREATE OR REPLACE FUNCTION insert_operation_from_ej()
 RETURNS TRIGGER AS $$
 DECLARE
     computed_year TEXT;
+    ae_numeric NUMERIC;
 BEGIN
     computed_year := COALESCE(
         (SELECT MIN(EXTRACT(YEAR FROM to_date(d,'DD/MM/YYYY')))::TEXT
          FROM unnest(NEW.liste_de_dates) AS d),
         EXTRACT(YEAR FROM to_date(NEW.date_creation,'DD/MM/YYYY'))::TEXT
     );
+    ae_numeric := replace(NEW.ae, ',', '.')::numeric;
+
     INSERT INTO budgetbase.operation (ej_id, ae, year)
-    VALUES (NEW.numero_ej, NEW.ae, computed_year);
+    VALUES (NEW.numero_ej, ae_numeric, computed_year);
+
+
 
     RETURN NEW;
 END;
@@ -237,14 +242,18 @@ CREATE OR REPLACE FUNCTION insert_operation_from_mission()
 RETURNS TRIGGER AS $$
 DECLARE
     computed_year TEXT;
+    ae_numeric NUMERIC;
+
 BEGIN
     computed_year := COALESCE(
         (SELECT MIN(EXTRACT(YEAR FROM to_date(d,'DD/MM/YYYY')))::TEXT
          FROM unnest(NEW.liste_de_dates) AS d),
         NEW.exercice
     );
+    ae_numeric := replace(NEW.montant, ',', '.')::numeric;
+
     INSERT INTO budgetbase.operation (mission_id, ae, year)
-    VALUES (NEW.mission, NEW.montant, computed_year);
+    VALUES (NEW.mission, ae_numeric, computed_year);
 
     RETURN NEW;
 END;
@@ -260,6 +269,79 @@ EXCEPTION
     WHEN duplicate_object THEN
         NULL;
 END;$$;
+
+-- =======================
+-- Trigger Operation Linked To Category "Autre"
+-- =======================
+CREATE OR REPLACE FUNCTION manage_operation_lifecycle()
+RETURNS TRIGGER AS $$
+DECLARE
+    target_category_id TEXT;
+BEGIN
+    IF (TG_OP = 'INSERT') THEN
+        target_category_id := NEW.year || '/Autre';
+
+        INSERT INTO budgetbase.op_analysis_category (ac_id, op_id)
+        VALUES (target_category_id, NEW.id)
+        ON CONFLICT (ac_id, op_id) DO NOTHING;
+        
+        RETURN NEW;
+    END IF;
+    IF (TG_OP = 'DELETE') THEN
+        target_category_id := OLD.year || '/Autre';
+
+        DELETE FROM budgetbase.op_analysis_category WHERE op_id = OLD.id;
+
+        INSERT INTO budgetbase.op_analysis_category (ac_id, op_id)
+        VALUES (target_category_id, OLD.id)
+        ON CONFLICT (ac_id, op_id) DO NOTHING;
+
+        RETURN NULL; 
+    END IF;
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $$
+BEGIN
+    CREATE TRIGGER trg_lifecycle_insert
+    AFTER INSERT ON budgetbase.operation
+    FOR EACH ROW
+    EXECUTE FUNCTION budgetbase.manage_operation_lifecycle();
+    CREATE TRIGGER trg_lifecycle_delete
+    BEFORE DELETE ON budgetbase.operation
+    FOR EACH ROW
+    EXECUTE FUNCTION budgetbase.manage_operation_lifecycle();    
+EXCEPTION
+    WHEN duplicate_object THEN NULL;
+END $$;
+
+-- CREATE OR REPLACE FUNCTION link_operation_to_category_autre()
+-- RETURNS TRIGGER AS $$
+-- DECLARE
+--     target_category_id TEXT;
+-- BEGIN
+--     target_category_id := NEW.year || '/Autre';
+
+--     INSERT INTO budgetbase.op_analysis_category (ac_id, op_id)
+--     VALUES (target_category_id, NEW.id)
+--     ON CONFLICT (ac_id, op_id) DO NOTHING;
+
+--     RETURN NEW;
+-- END;
+-- $$ LANGUAGE plpgsql;
+
+-- DO
+-- $$BEGIN
+--     CREATE TRIGGER trg_link_op_to_autre
+--     AFTER INSERT ON budgetbase.operation
+--     FOR EACH ROW
+--     EXECUTE FUNCTION link_operation_to_category_autre();
+-- EXCEPTION
+--     WHEN duplicate_object THEN
+--         NULL;
+-- END;$$;
 
 -- =======================
 -- Trigger Analysis From Operation
@@ -315,3 +397,49 @@ EXCEPTION
         NULL;
 END;$$;
 
+-- =======================
+-- Trigger Update Analysis Category Stats
+-- =======================
+CREATE OR REPLACE FUNCTION update_stats_from_op_category_link()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF (TG_OP = 'DELETE' OR TG_OP = 'UPDATE') THEN
+        UPDATE budgetbase.analysis_category ac
+        SET 
+            operation_nb = (SELECT COUNT(*) FROM budgetbase.op_analysis_category WHERE ac_id = OLD.ac_id),
+            total_ae     = (
+                SELECT COALESCE(SUM(op.ae), 0)
+                FROM budgetbase.op_analysis_category link
+                JOIN budgetbase.operation op ON link.op_id = op.id
+                WHERE link.ac_id = OLD.ac_id
+            )
+        WHERE ac.id = OLD.ac_id;
+    END IF;
+
+    IF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
+        UPDATE budgetbase.analysis_category ac
+        SET 
+            operation_nb = (SELECT COUNT(*) FROM budgetbase.op_analysis_category WHERE ac_id = NEW.ac_id),
+            total_ae     = (
+                SELECT COALESCE(SUM(op.ae), 0)
+                FROM budgetbase.op_analysis_category link
+                JOIN budgetbase.operation op ON link.op_id = op.id
+                WHERE link.ac_id = NEW.ac_id
+            )
+        WHERE ac.id = NEW.ac_id;
+    END IF;
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+DO
+$$BEGIN
+    CREATE TRIGGER trg_update_category_stats
+    AFTER INSERT OR DELETE OR UPDATE ON budgetbase.op_analysis_category
+    FOR EACH ROW
+    EXECUTE FUNCTION update_stats_from_op_category_link();
+EXCEPTION
+    WHEN duplicate_object THEN
+        NULL;
+END;$$;

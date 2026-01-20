@@ -61,12 +61,12 @@ func getAnalysisCategoryByOperation(operation *models.Operation) error {
 }
 
 type OperationBejoinedBe struct {
-	BeID  string `db:"be_id"`
-	OpID  string `db:"op_id"`
-	Ae    string `db:"ae"`
-	Crb   string `db:"crb"`
-	So    string `db:"so"`
-	SubSo string `db:"sub_so"`
+	BeID  string  `db:"be_id"`
+	OpID  string  `db:"op_id"`
+	Ae    float64 `db:"ae"`
+	Crb   string  `db:"crb"`
+	So    string  `db:"so"`
+	SubSo string  `db:"sub_so"`
 }
 
 func getBudgetEntitiesByOperation(operation *models.Operation) error {

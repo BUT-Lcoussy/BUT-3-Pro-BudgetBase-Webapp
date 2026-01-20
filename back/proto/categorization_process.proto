@@ -15,7 +15,7 @@ message Ej {
   string fournisseur = 4;
   string libelle = 5;
   repeated string liste_de_dates = 6;
-  string ae = 7;
+  double ae = 7;
   string year = 8;
   string op_id = 9;
   repeated BudgetEntity budget_entity = 10;
@@ -26,7 +26,7 @@ message Mission {
   string libelle = 2;
   string motif = 3;
   string missionnaire = 4;
-  string ae = 5;
+  double ae = 5;
   string year = 6;
   string op_id = 7;
   repeated BudgetEntity budget_entity = 8;
@@ -40,14 +40,14 @@ message Analysis {
 message Category {
   string id = 1;
   string category = 2;
-  string operation_nb = 3;
-  string total_ae = 4;
+  int64 operation_nb = 3;
+  double total_ae = 4;
   repeated string operation_ids = 5;
 }
 
 message BudgetEntity {
   string id = 1;
-  string ae = 2;
+  double ae = 2;
 }
 
 message Operation {

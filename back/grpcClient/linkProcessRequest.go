@@ -18,11 +18,11 @@ type MissionEjLink struct {
 }
 
 type BudgetEntityLink struct {
-	BeID      string `json:"be_id"`
-	EjID      string `json:"ej_id,omitempty"`
-	MissionID string `json:"mission_id,omitempty"`
-	OpID      string `json:"op_id,omitempty"`
-	Ae        string `json:"ae,omitempty"`
+	BeID      string  `json:"be_id"`
+	EjID      string  `json:"ej_id,omitempty"`
+	MissionID string  `json:"mission_id,omitempty"`
+	OpID      string  `json:"op_id,omitempty"`
+	Ae        float64 `json:"ae,omitempty"`
 }
 
 type ProcessedLinks struct {
