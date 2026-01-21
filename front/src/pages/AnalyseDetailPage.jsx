@@ -1,18 +1,18 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Notification from "../components/Notification";
 import AnalysisTable from "../components/AnalysisTable";
 import BudgetEntityDropdown from "../components/BudgetEntityDropdown";
 
-export default function AnalyseDetailPage({ year }) {
+export default function AnalyseDetailPage() {
+  const { year } = useParams();
+  
   const [loading, setLoading] = useState(true);
   const [notification, setNotification] = useState(null);
 
-  // Données
   const [budgetEntities, setBudgetEntities] = useState([]);
   const [categories, setCategories] = useState([]);
   
-  // États d'interaction
   const [selectedBes, setSelectedBes] = useState([]); 
   const [expandedCategory, setExpandedCategory] = useState(null);
   const [operations, setOperations] = useState([]);
@@ -42,11 +42,12 @@ export default function AnalyseDetailPage({ year }) {
       setSelectedBes(prev => prev.filter(item => item !== id));
   };
 
-
-  // 1. Initialisation
   useEffect(() => {
     if (!year) return;
     setLoading(true);
+    setSelectedBes([]);
+    setExpandedCategory(null);
+    setOperations([]);
 
     fetch(`/api/v1/analyse/${year}/detail`)
       .then((res) => {
@@ -117,7 +118,7 @@ export default function AnalyseDetailPage({ year }) {
         {/* Header Navigation */}
         <div className="flex items-center justify-between mb-8">
            <h1 className="text-3xl font-bold text-gray-800">Détail des opérations budgétaires de {year}</h1>
-           <Link to="/" className="px-4 py-2 bg-white border rounded-full shadow hover:bg-gray-50 transition text-gray-700">
+           <Link to={`/${year}`} className="px-4 py-2 bg-white border rounded-full shadow hover:bg-gray-50 transition text-gray-700">
              ← Retour au menu
            </Link>
         </div>
@@ -159,15 +160,9 @@ export default function AnalyseDetailPage({ year }) {
                           >
                             {/* Appel de la fonction "Smart Label" */}
                             {getSmartLabel(id)}
-                            
-                            {/* <button
-                              onClick={() => removeBe(id)}
-                              className="text-blue-400 hover:text-red-500 hover:bg-blue-200 rounded-full p-0.5 transition"
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-                                <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-                              </svg>
-                            </button> */}
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="red" className="w-4 h-4">
+                              <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                            </svg>
                           </span>
                     ))}
                 </div>

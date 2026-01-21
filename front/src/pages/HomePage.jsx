@@ -1,36 +1,40 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import AnalyzeButton from "../components/AnalyseButton";
 import CategorizeButton from "../components/CategorizeButton";
 import AnalysisTable from "../components/AnalysisTable";
 import Notification from "../components/Notification";
 import DateRangePicker from "../components/DateRangePicker";
 import DetailButton from "../components/DetailButton";
-import AnalyseGraph from "../components/AnalyseGraph";   // ⬅️ Ajout
+import AnalyseGraph from "../components/AnalyseGraph";
 
-export default function HomePage({ year, setYear }) {
+export default function HomePage() {
+  const { year } = useParams();
+  const navigate = useNavigate();
+
   const [categories, setCategories] = useState([]);
-  const [localYear, setLocalYear] = useState(year);
   const [notification, setNotification] = useState("");
   const [isCategorizing, setIsCategorizing] = useState(false);
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
 
-  const navigate = useNavigate();
+  const handleYearChange = (newDateObj) => {
+    navigate(`/${newDateObj.year}`);
+  };
 
-  useEffect(() => { setLocalYear(year); }, [year]);
-  useEffect(() => { setYear(localYear); }, [localYear, setYear]);
+  useEffect(() => {
+    setCategories([]);
+    setHasAnalyzed(false);
+    setNotification("");
+  }, [year]);
 
   const handleAnalyze = async () => {
-    if (!localYear) {
-      setNotification("Veuillez sélectionner une année.");
-      return;
-    }
+    if (!year) return;
     setNotification("");
     setCategories([]);
     setHasAnalyzed(false);
 
-try {
-      const url = `/api/v1/analyse/${encodeURIComponent(localYear)}`;
+    try {
+      const url = `/api/v1/analyse/${encodeURIComponent(year)}`;
       const response = await fetch(url);
       
       if (!response.ok) {
@@ -58,11 +62,11 @@ try {
   };
 
   const handleCategorize = async () => {
-    if (!localYear) return;
+    if (!year) return;
     setNotification("");
     setIsCategorizing(true);
     try {
-      const url = `/api/v1/categorize/${encodeURIComponent(localYear)}`;
+      const url = `/api/v1/categorize/${encodeURIComponent(year)}`;
       const response = await fetch(url);
       if (!response.ok) throw new Error("Erreur back");
       setNotification("Catégorisation terminée avec succès !");
@@ -76,13 +80,13 @@ try {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Top Bar */}
       <div className="max-w-6xl mx-auto px-4 py-6">
         <div className="flex flex-wrap items-center gap-6 justify-between bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
             <div className="flex items-center gap-4">
-                <DateRangePicker year={localYear} onChange={(obj) => setLocalYear(obj.year)} />
+                <DateRangePicker year={year} onChange={handleYearChange} />
+                
                 <button
-                    onClick={() => setLocalYear(new Date().getFullYear().toString())}
+                    onClick={() => navigate(`/${new Date().getFullYear()}`)}
                     className="text-sm px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-full transition text-gray-700"
                 >
                     Année courante
@@ -101,14 +105,12 @@ try {
 
         {hasAnalyzed && (
             <div className="relative animate-fadeIn">
-                {/* Bouton pour aller au détail, positionné au dessus du tableau */}
                 <div className="flex justify-end mb-2 mt-6">
-                    <DetailButton onClick={() => navigate(`/${localYear}/detail`)} />
+                    <DetailButton onClick={() => navigate(`/${year}/detail`)} />
                 </div>
 
-                {/* Utilisation du tableau en mode NON EXTENSIBLE */}
                 <AnalysisTable 
-                    title={`Synthèse des opérations budgétaires de ${localYear}`}
+                    title={`Synthèse des opérations budgétaires de ${year}`}
                     categories={categories}
                     isExpandable={false} 
                 />
@@ -117,7 +119,7 @@ try {
       </div>
 
         {/* Graphique dynamique */}
-        <AnalyseGraph selectedYear={localYear} />
+        <AnalyseGraph selectedYear={year} />
         
     </div>
   );
