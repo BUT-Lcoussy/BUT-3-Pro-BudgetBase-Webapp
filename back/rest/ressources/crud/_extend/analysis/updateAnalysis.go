@@ -37,12 +37,11 @@ func updateAnalysisCategories(ctx context.Context, pool *pgxpool.Pool, analysis 
 	for _, ac := range *analysis.Categories {
 		query := `
 			UPDATE budgetbase.analysis_category
-			SET operation_nb = $1,
-				total_ae = $2
-			WHERE year = $3 AND category = $4
+			SET operation_nb = $1
+			WHERE year = $2 AND category = $3
 			RETURNING *;
 		`
-		row, err := pool.Query(ctx, query, ac.OperationNb, ac.TotalAE, ac.Year, ac.Category)
+		row, err := pool.Query(ctx, query, ac.OperationNb, ac.Year, ac.Category)
 		if err != nil {
 			return fmt.Errorf("update analysis category %s: %w", ac.Category, err)
 		}

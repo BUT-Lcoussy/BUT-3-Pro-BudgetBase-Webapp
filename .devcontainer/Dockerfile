@@ -26,3 +26,4 @@ RUN go install -v honnef.co/go/tools/cmd/staticcheck@latest
 RUN go install -v github.com/go-delve/delve/cmd/dlv@latest
 RUN go install -v google.golang.org/protobuf/cmd/protoc-gen-go@latest
 RUN go install -v google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+RUN go install -v github.com/air-verse/air@latest

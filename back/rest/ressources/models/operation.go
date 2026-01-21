@@ -10,7 +10,7 @@ type Operation struct {
 	ID               string                                 `json:"id" db:"id"`
 	Type             string                                 `json:"type" db:"type"`
 	TypeID           string                                 `json:"type_id" db:"type_id"`
-	Ae               string                                 `json:"ae" db:"ae"`
+	Ae               float64                                `json:"ae" db:"ae"`
 	Year             string                                 `json:"year" db:"year"`
 	Operation        *OperationLink                         `json:"current_operation,omitempty" db:"-"`
 	BudgetEntities   *[]OpBudgetEntity                      `json:"budget_entity,omitempty" db:"-"`

@@ -33,7 +33,7 @@ type Ej struct {
 	ListeDeDates     []string `json:"liste_de_dates" db:"liste_de_dates"`
 	Marche           string   `json:"marche" db:"marche"`
 	Invest           string   `json:"invest" db:"invest"`
-	Ae               string   `json:"ae" db:"ae"`
+	Ae               float64  `json:"ae" db:"ae"`
 	Cp               string   `json:"cp" db:"cp"`
 	ResteAPayer      string   `json:"reste_a_payer" db:"reste_a_payer"`
 	EjHT             string   `json:"ej_ht" db:"ej_ht"`
@@ -56,7 +56,7 @@ type Mission struct {
 	Motif        string   `json:"motif" db:"motif"`
 	ListeDeDates []string `json:"liste_de_dates" db:"liste_de_dates"`
 	Missionnaire string   `json:"missionnaire" db:"missionnaire"`
-	Montant      string   `json:"montant" db:"montant"`
+	Montant      float64  `json:"montant" db:"montant"`
 	DateDebut    string   `json:"date_debut" db:"date_debut"`
 	DateFin      string   `json:"date_fin" db:"date_fin"`
 	Operation    string   `json:"operation" db:"operation"`
@@ -81,7 +81,7 @@ type MissionEj struct {
 type OpBudgetEntity struct {
 	BeID         string        `json:"be_id" db:"be_id"`
 	OpID         string        `json:"op_id" db:"op_id"`
-	Ae           string        `json:"ae" db:"ae"`
+	Ae           float64       `json:"ae" db:"ae"`
 	BudgetEntity *BudgetEntity `json:"budget_entity" db:"-"`
 }
 

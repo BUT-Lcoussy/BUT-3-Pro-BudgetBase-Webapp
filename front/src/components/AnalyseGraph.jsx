@@ -79,7 +79,7 @@ export default function AnalyseGraph({ selectedYear }) {
         const normalized = categories.map((cat) => ({
           id: cat.id ?? cat.category,
           category: cat.category,
-          total: Number(cat.total_ae) || 0,
+          total: cat.total_ae || 0.0,
         }));
         cacheRef.current[selectedYear] = normalized;
         setData(normalized);

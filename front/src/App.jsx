@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom"; // Ajout de useLocation
 
 import HomePage from "./pages/HomePage";
 import AnalyseDetailPage from "./pages/AnalyseDetailPage";
@@ -8,7 +8,12 @@ import BurgerMenu from "./components/BurgerMenu";
 
 function App() {
   const [isBurgerOpen, setIsBurgerOpen] = useState(false);
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
+  
+  const location = useLocation();
+  const pathSegment = location.pathname.split("/")[1];
+  const currentUrlYear = /^\d{4}$/.test(pathSegment) 
+    ? pathSegment 
+    : new Date().getFullYear().toString();
 
   return (
     <div className="min-h-screen bg-gray-50 relative">
@@ -38,15 +43,15 @@ function App() {
       </button>
 
       {/* --- MENU BURGER GLOBAL --- */}
-      <BurgerMenu open={isBurgerOpen} onClose={() => setIsBurgerOpen(false)} selectedDate={selectedYear}/>
+      <BurgerMenu open={isBurgerOpen} onClose={() => setIsBurgerOpen(false)} selectedDate={currentUrlYear}/>
 
       {/* --- ROUTES --- */}
-
-        <Routes>
-          <Route path="/" element={<HomePage year={selectedYear} setYear={setSelectedYear}/>} />
-          <Route path="/upload" element={<UploadPage />} />
-          <Route path="/:year/detail" element={<AnalyseDetailPage year={selectedYear} setYear={setSelectedYear}/>} />
-        </Routes>
+      <Routes>
+        <Route path="/" element={<Navigate to={`/${new Date().getFullYear()}`} replace />} />
+        <Route path="/:year" element={<HomePage />} />
+        <Route path="/:year/detail" element={<AnalyseDetailPage />} />        
+        <Route path="/upload" element={<UploadPage />} />
+      </Routes>
 
     </div>
   );
