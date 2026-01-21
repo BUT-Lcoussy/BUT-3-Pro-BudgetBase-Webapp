@@ -43,7 +43,7 @@ export default function AnalyseDetailPage() {
   };
 
   useEffect(() => {
-    setSelectedBes([]);
+    setSelectedBes(['CRB09/INFO/INFO','CRB14/CFA IUT/BUT INFO']);
     setExpandedCategory(null);
     setOperations([]);
     setBudgetEntities([]);
@@ -56,7 +56,8 @@ export default function AnalyseDetailPage() {
     const params = new URLSearchParams();
     selectedBes.forEach(id => params.append("be", id));
 
-    fetch(`/api/v1/analyse/${year}/detail?${params.toString()}`)
+    const url = `/api/v1/analyse/${year}/detail?${params.toString()}`;
+    fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error("Erreur réseau");
         return res.json();
