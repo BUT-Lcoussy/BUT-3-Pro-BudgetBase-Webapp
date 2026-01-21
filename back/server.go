@@ -47,6 +47,7 @@ func main() {
 	{
 		v1 := api.Group("/v1")
 		{
+			v1.GET("/available-years", routes.FetchAvailableYears)
 			v1.POST("/upload", routes.Upload)
 			v1.GET("/categorize/:year", routes.Categorize)
 			v1.GET("/delete/operation/:id", routes.DeleteOperation)

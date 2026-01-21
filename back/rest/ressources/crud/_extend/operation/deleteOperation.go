@@ -79,7 +79,7 @@ func (e *OperationExtend) Delete(ctx context.Context, pool *pgxpool.Pool, id str
 	if err != nil {
 		return fmt.Errorf("failed to execute delete (reset) query: %w", err)
 	}
-	log.Printf("Opération %s réinitialisée vers la catégorie 'Autre' (Soft Delete)", id)
+	log.Printf("Opération %s réinitialisée vers la catégorie 'À Catégoriser' (Soft Delete)", id)
 
 	return nil
 }

@@ -35,6 +35,7 @@ BEGIN
     END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'scan_categories') THEN
         CREATE TYPE scan_categories AS ENUM (
+            'À Catégoriser',
             'Autre', 
             'Déplacements - Location véhicule', 
             'Déplacements - Train', 
@@ -271,7 +272,7 @@ EXCEPTION
 END;$$;
 
 -- =======================
--- Trigger Operation Linked To Category "Autre"
+-- Trigger Operation Linked To Category "À Catégoriser"
 -- =======================
 CREATE OR REPLACE FUNCTION manage_operation_lifecycle()
 RETURNS TRIGGER AS $$
@@ -279,7 +280,7 @@ DECLARE
     target_category_id TEXT;
 BEGIN
     IF (TG_OP = 'INSERT') THEN
-        target_category_id := NEW.year || '/Autre';
+        target_category_id := NEW.year || '/À Catégoriser';
 
         INSERT INTO budgetbase.op_analysis_category (ac_id, op_id)
         VALUES (target_category_id, NEW.id)
@@ -288,7 +289,7 @@ BEGIN
         RETURN NEW;
     END IF;
     IF (TG_OP = 'DELETE') THEN
-        target_category_id := OLD.year || '/Autre';
+        target_category_id := OLD.year || '/À Catégoriser';
 
         DELETE FROM budgetbase.op_analysis_category WHERE op_id = OLD.id;
 
@@ -316,32 +317,6 @@ BEGIN
 EXCEPTION
     WHEN duplicate_object THEN NULL;
 END $$;
-
--- CREATE OR REPLACE FUNCTION link_operation_to_category_autre()
--- RETURNS TRIGGER AS $$
--- DECLARE
---     target_category_id TEXT;
--- BEGIN
---     target_category_id := NEW.year || '/Autre';
-
---     INSERT INTO budgetbase.op_analysis_category (ac_id, op_id)
---     VALUES (target_category_id, NEW.id)
---     ON CONFLICT (ac_id, op_id) DO NOTHING;
-
---     RETURN NEW;
--- END;
--- $$ LANGUAGE plpgsql;
-
--- DO
--- $$BEGIN
---     CREATE TRIGGER trg_link_op_to_autre
---     AFTER INSERT ON budgetbase.operation
---     FOR EACH ROW
---     EXECUTE FUNCTION link_operation_to_category_autre();
--- EXCEPTION
---     WHEN duplicate_object THEN
---         NULL;
--- END;$$;
 
 -- =======================
 -- Trigger Analysis From Operation
