@@ -1,19 +1,39 @@
 import React, { useState } from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom"; // Ajout de useLocation
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
+import { useYears } from "./contexts/YearsContext";
 import HomePage from "./pages/HomePage";
 import AnalyseDetailPage from "./pages/AnalyseDetailPage";
 import UploadPage from "./pages/UploadPage";
 import BurgerMenu from "./components/BurgerMenu";
+import DetailRouteGuard from "./components/DetailRouteGuard";
 
 function App() {
   const [isBurgerOpen, setIsBurgerOpen] = useState(false);
+  const { availableYears } = useYears();
 
   const location = useLocation();
   const pathSegment = location.pathname.split("/")[1];
   const currentUrlYear = /^\d{4}$/.test(pathSegment)
     ? pathSegment
     : new Date().getFullYear().toString();
+
+  // let menuYear = new Date().getFullYear().toString();
+
+  // if (/^\d{4}$/.test(pathSegment)) {
+  //     // Si l'URL a une année
+  //     if (availableYears.includes(pathSegment)) {
+  //         // Et qu'elle est valide (a des données), on l'utilise
+  //         menuYear = pathSegment;
+  //     } else if (availableYears.length > 0) {
+  //         // Si l'URL est invalide (ex: 2026 sans données), on pointe vers la plus récente dispo
+  //         // availableYears est trié DESC par le back (2025, 2024...)
+  //         menuYear = availableYears[0]; 
+  //     }
+  // } else if (availableYears.length > 0) {
+  //     // Si pas d'année dans URL, on prend la plus récente dispo par défaut
+  //     menuYear = availableYears[0];
+  // }
 
   return (
     <div className="min-h-screen bg-gray-50 relative">
@@ -50,20 +70,17 @@ function App() {
       </button>
       
       {/* --- MENU BURGER GLOBAL --- */}
-      <BurgerMenu
-        open={isBurgerOpen}
-        onClose={() => setIsBurgerOpen(false)}
+      <BurgerMenu 
+        open={isBurgerOpen} 
+        onClose={() => setIsBurgerOpen(false)} 
         selectedDate={currentUrlYear}
       />
 
       {/* --- ROUTES --- */}
       <Routes>
-        <Route
-          path="/"
-          element={<Navigate to={`/${new Date().getFullYear()}`} replace />}
-        />
+        <Route path="/" element={<Navigate to={`/${new Date().getFullYear()}`} replace />} />
         <Route path="/:year" element={<HomePage />} />
-        <Route path="/:year/detail" element={<AnalyseDetailPage />} />
+        <Route path="/:year/detail" element={<DetailRouteGuard />} />
         <Route path="/upload" element={<UploadPage />} />
       </Routes>
     </div>
