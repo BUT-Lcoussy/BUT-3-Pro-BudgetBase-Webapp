@@ -30,7 +30,7 @@ func main() {
 	r.Use(
 		func(c *gin.Context) {
 			c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-			c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 			c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 			if c.Request.Method == "OPTIONS" {
 				c.AbortWithStatus(204)
@@ -51,6 +51,9 @@ func main() {
 			v1.POST("/upload", routes.Upload)
 			v1.GET("/categorize/:year", routes.Categorize)
 			v1.GET("/delete/operation/:id", routes.DeleteOperation)
+
+			v1.PATCH("/operation/:id/category", routes.UpdateOperationCategory)
+
 			analysis := v1.Group("/analyse")
 			{
 				analysis.GET("/:year", routes.FetchAnalyse)

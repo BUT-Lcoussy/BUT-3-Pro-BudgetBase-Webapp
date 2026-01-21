@@ -8,9 +8,9 @@ tmp_dir = "bin"
 [build]
   args_bin = []
   bin = "./bin/server"
-  #cmd = "go build -o ./bin/server ."
+  cmd = "go build -o ./bin/server ."
   #cmd = 'CGO_ENABLED=0 go build -gcflags=all="-N -l" -o ./tmp/main .'
-  cmd = 'go build -gcflags="all=-N -l" -o ./bin/server .'
+  #cmd = 'go build -gcflags="all=-N -l" -o ./bin/server .'
   delay = 1000
   entrypoint = ["./bin/server"]
   exclude_dir = ["assets", "tmp", "vendor", "testdata"]
@@ -18,9 +18,9 @@ tmp_dir = "bin"
   exclude_regex = ["_test.go"]
   exclude_unchanged = false
   follow_symlink = false
-  # full_bin = "APP_ENV=dev ./bin/server"
+  full_bin = "APP_ENV=dev ./bin/server"
   # full_bin = "APP_ENV=dev dlv exec ./tmp/main --listen=127.0.0.1:2345 --headless=true --api-version=2 --accept-multiclient --continue --log --"
-  full_bin = "APP_ENV=dev dlv exec --accept-multiclient --log --headless --listen :2345 --api-version 2 ./bin/server --"
+  # full_bin = "APP_ENV=dev dlv exec --accept-multiclient --log --headless --listen :2345 --api-version 2 ./bin/server --"
   ignore_dangerous_root_dir = false
   include_dir = []
   include_ext = ["go", "tpl", "tmpl", "html"]

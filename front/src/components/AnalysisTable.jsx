@@ -1,5 +1,7 @@
 // src/components/AnalysisTable.jsx
 import React from "react";
+import OperationCategoryDropdown from "./OperationCategoryDropdown";
+
 
 export default function AnalysisTable({ 
   title, 
@@ -9,7 +11,8 @@ export default function AnalysisTable({
   onToggleCategory,
   operations = [],
   loadingOps = false,
-  onDeleteOperation
+  onDeleteOperation,
+  onChangeOperationCategory
 }) {
   
   // Calcul du total global pour le footer
@@ -112,7 +115,14 @@ export default function AnalysisTable({
                                 <span className="font-mono font-medium text-gray-900">
                                     {new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(op.ae)}
                                 </span>
-                                
+                                <OperationCategoryDropdown
+                                  categories={categories.map(c => c.category)}
+                                  currentCategory={op.category}
+                                  operationId={op.id} // ⚡️ indispensable
+                                  onCategoryUpdated={(newCategory) =>
+                                    onChangeOperationCategory && onChangeOperationCategory(op.id, newCategory)
+                                  }
+                                />
                                 {onDeleteOperation && (
                                     <button
                                         onClick={(e) => {
