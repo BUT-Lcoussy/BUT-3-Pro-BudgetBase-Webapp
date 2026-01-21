@@ -110,7 +110,7 @@ export default function AnalysisTable({
 
                             <div className="flex items-center gap-4">
                                 <span className="font-mono font-medium text-gray-900">
-                                    {new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(parseFloat(op.ae.replace(",", ".")))}
+                                    {new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(op.ae)}
                                 </span>
                                 
                                 {onDeleteOperation && (
