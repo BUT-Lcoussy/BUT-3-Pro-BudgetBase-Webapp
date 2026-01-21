@@ -43,29 +43,38 @@ export default function AnalyseDetailPage() {
   };
 
   useEffect(() => {
-    if (!year) return;
-    setLoading(true);
     setSelectedBes([]);
     setExpandedCategory(null);
     setOperations([]);
+    setBudgetEntities([]);
+  }, [year]);
 
-    fetch(`/api/v1/analyse/${year}/detail`)
+  useEffect(() => {
+    if (!year) return;
+    setLoading(true);
+
+    const params = new URLSearchParams();
+    selectedBes.forEach(id => params.append("be", id));
+
+    fetch(`/api/v1/analyse/${year}/detail?${params.toString()}`)
       .then((res) => {
         if (!res.ok) throw new Error("Erreur réseau");
         return res.json();
       })
       .then((data) => {
-        setBudgetEntities(data.budget_entities || []);
         setCategories(data.analyse?.categories || []);
+        setBudgetEntities(prev => {
+            if (prev.length === 0) return data.budget_entities || [];
+            return prev;
+        });
       })
       .catch((err) => {
         console.error(err);
         setNotification("Impossible de charger les données détaillées.");
       })
       .finally(() => setLoading(false));
-  }, [year]);
+  }, [year, selectedBes]);
 
-  // 2. Récupération des détails
   useEffect(() => {
     if (!expandedCategory) return;
     fetchOperations();
@@ -81,12 +90,10 @@ export default function AnalyseDetailPage() {
       selectedBes.forEach(id => params.append("be", id));
       
       const url = `/api/v1/analyse/${year}/detail/${encodeURIComponent(expandedCategory)}?${params.toString()}`;
-      
+      console.log(url)
       const res = await fetch(url);
-      console.log(res)
       if (!res.ok) throw new Error("Erreur fetch ops");
       const data = await res.json();
-      console.log(data)
       setOperations(data.operations || []);
     } catch (err) {
       console.error(err);
@@ -109,7 +116,7 @@ export default function AnalyseDetailPage() {
     }
   };
 
-  if (loading) return <div className="p-10 text-center">Chargement...</div>;
+  if (loading && budgetEntities.length === 0) return <div className="p-10 text-center">Chargement...</div>;
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">

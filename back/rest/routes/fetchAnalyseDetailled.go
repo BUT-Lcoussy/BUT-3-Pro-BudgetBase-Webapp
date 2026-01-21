@@ -15,6 +15,10 @@ import (
 
 func FetchAnalyseDetailled(c *gin.Context) {
 	year := c.Param("year")
+	besChoosed := c.QueryArray("be")
+	for i, aBeChoosed := range besChoosed {
+		besChoosed[i], _ = url.QueryUnescape(aBeChoosed)
+	}
 
 	analyseHub := hub.GetContextHub[analysis.AnalysisExtend](c, "analysis")
 	budgetEntityHub := hub.GetContextHub[budgetentity.BudgetEntityExtend](c, "budget_entity")
@@ -24,6 +28,15 @@ func FetchAnalyseDetailled(c *gin.Context) {
 			"error": fmt.Errorf("no analysis found for %s: %w", year, err),
 		})
 		return
+	}
+
+	if len(besChoosed) > 0 {
+		if err := analyseHub.SumAeByCrbs(c, analyseHub.Pool, besChoosed); err != nil {
+			c.JSON(http.StatusNotFound, gin.H{
+				"error": fmt.Errorf("can't update sum of categories by filtering with Crbs %v : %w", besChoosed, err),
+			})
+			return
+		}
 	}
 
 	bes, err := budgetEntityHub.List(c, budgetEntityHub.Pool)
