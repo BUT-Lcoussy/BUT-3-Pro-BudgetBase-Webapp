@@ -38,7 +38,7 @@ export default function BudgetEntityDropdown({ entities, selectedIds, onChange }
       >
         <span className={`text-sm ${count > 0 ? "font-semibold text-blue-900" : "text-gray-600"}`}>
            {count === 0 
-             ? "Toutes les entités (par défaut)" 
+             ? "Toutes les entités" 
              : `${count} entité(s) sélectionnée(s)`}
         </span>
 

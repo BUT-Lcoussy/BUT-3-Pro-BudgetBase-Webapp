@@ -4,7 +4,7 @@
 -- DROP TYPE  IF EXISTS budgetbase.be_crb CASCADE;
 -- DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
 -- DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
-DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
+-- DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
 
 -- DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
 -- DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
