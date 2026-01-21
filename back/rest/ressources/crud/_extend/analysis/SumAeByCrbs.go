@@ -11,14 +11,19 @@ func (e *AnalysisExtend) SumAeByCrbs(ctx context.Context, pool *pgxpool.Pool, be
 	query := `
         SELECT 
             opac.ac_id, 
-			COUNT(op.*) as operation_nb,
-            SUM(op.ae) as total_ae 
+            COUNT(op.id) as operation_nb,
+            COALESCE(SUM(op.ae), 0) as total_ae 
         FROM budgetbase.operation op
-		JOIN budgetbase.op_budget_entity opbe on opbe.op_id = op.id
-		JOIN budgetbase.op_analysis_category opac on opac.op_id = op.id
-        WHERE year = $1 AND opbe.be_id = ANY($2)
+        JOIN budgetbase.op_analysis_category opac ON opac.op_id = op.id
+        WHERE op.year = $1 
+        AND EXISTS (
+            SELECT 1 
+            FROM budgetbase.op_budget_entity opbe 
+            WHERE opbe.op_id = op.id 
+            AND opbe.be_id = ANY($2)
+        )
         GROUP BY opac.ac_id
-    `
+	`
 
 	rows, err := pool.Query(ctx, query, e.Target.Year, beIds)
 	if err != nil {
