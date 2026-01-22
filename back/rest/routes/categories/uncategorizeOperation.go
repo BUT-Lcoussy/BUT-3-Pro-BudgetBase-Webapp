@@ -1,4 +1,4 @@
-package routes
+package categories
 
 import (
 	"net/http"

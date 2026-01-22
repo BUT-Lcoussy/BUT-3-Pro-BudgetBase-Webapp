@@ -1,4 +1,4 @@
-package ressources
+package buffer
 
 import (
 	"bytes"
