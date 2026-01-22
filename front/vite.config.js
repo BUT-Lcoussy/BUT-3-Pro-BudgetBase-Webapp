@@ -1,9 +1,11 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import tailwindcss from "@tailwindcss/vite";
+import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig(({ mode }) => ({
+const isDev = process.env.APP_ENV === "dev";
+
+export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -12,13 +14,14 @@ export default defineConfig(({ mode }) => ({
     },
   },
   server: {
-    proxy: {
-      "/api/v1": {
-        target: "http://localhost:8080",
-        changeOrigin: true,
-      },
-    },
+    proxy: isDev 
+      ? {
+        "/api/v1": {
+          target: "http://localhost:8080",
+          changeOrigin: true,
+        },
+      } : {},
   },
-}));
+});
 
 

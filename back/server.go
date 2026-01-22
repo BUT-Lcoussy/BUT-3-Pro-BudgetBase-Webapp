@@ -50,15 +50,14 @@ func main() {
 			v1.GET("/available-years", routes.FetchAvailableYears)
 			v1.POST("/upload", routes.Upload)
 			v1.GET("/categorize/:year", routes.Categorize)
-			v1.GET("/delete/operation/:id", routes.DeleteOperation)
-
-			v1.PATCH("/operation/:id/category", routes.UpdateOperationCategory)
 
 			analysis := v1.Group("/analyse")
 			{
 				analysis.GET("/:year", routes.FetchAnalyse)
 				analysis.GET("/:year/detail", routes.FetchAnalyseDetailled)
 				analysis.GET("/:year/detail/:category", routes.FetchFilteredDetailledCategory)
+				analysis.PUT("/:year/detail/:category/uncategorize", routes.UncategorizeOperation)
+				analysis.PUT("/:year/detail/:category/recategorize/:newCategory", routes.RecategorizeOperation)
 			}
 		}
 	}

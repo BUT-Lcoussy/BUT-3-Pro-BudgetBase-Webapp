@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
-import { useYears } from "./contexts/YearsContext";
 import HomePage from "./pages/HomePage";
 import AnalyseDetailPage from "./pages/AnalyseDetailPage";
 import UploadPage from "./pages/UploadPage";
@@ -10,7 +9,6 @@ import DetailRouteGuard from "./components/DetailRouteGuard";
 
 function App() {
   const [isBurgerOpen, setIsBurgerOpen] = useState(false);
-  const { availableYears } = useYears();
 
   const location = useLocation();
   const pathSegment = location.pathname.split("/")[1];

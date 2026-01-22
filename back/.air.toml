@@ -9,8 +9,8 @@ tmp_dir = "bin"
   args_bin = []
   bin = "./bin/server"
   cmd = "go build -o ./bin/server ."
-  #cmd = 'CGO_ENABLED=0 go build -gcflags=all="-N -l" -o ./tmp/main .'
-  #cmd = 'go build -gcflags="all=-N -l" -o ./bin/server .'
+  # cmd = 'CGO_ENABLED=0 go build -gcflags=all="-N -l" -o ./tmp/main .'
+  # cmd = 'go build -gcflags="all=-N -l" -o ./bin/server .'
   delay = 1000
   entrypoint = ["./bin/server"]
   exclude_dir = ["assets", "tmp", "vendor", "testdata"]
