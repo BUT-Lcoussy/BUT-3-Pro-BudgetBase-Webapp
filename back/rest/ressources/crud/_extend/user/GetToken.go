@@ -17,16 +17,16 @@ func (u *UserExtend) GetToken(ctx context.Context, pool *pgxpool.Pool, username,
 
 	err := pool.QueryRow(ctx, query, username).Scan(&u.Target.ID, &u.Target.Username, &u.Target.Password, &u.Target.Email, &u.Target.Role)
 	if err != nil {
-		return nil, fmt.Errorf("query to get user %s failed: %w", username, err)
+		return "", fmt.Errorf("query to get user %s failed: %w", username, err)
 	}
 
 	if !authentication.CheckPasswordHash(password, u.Target.Password) {
-		return nil, fmt.Errorf("Failed to check the password %s : %w", password, err)
+		return "", fmt.Errorf("Failed to check the password %s : %w", password, err)
 	}
 
 	token, err := authentication.GenerateToken(u.Target.Username, u.Target.Role, u.Target.Email)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to generate the token for this user %s : %w", u.Target.Username, err)
+		return "", fmt.Errorf("Failed to generate the token for this user %s : %w", u.Target.Username, err)
 	}
 
 	return token, nil

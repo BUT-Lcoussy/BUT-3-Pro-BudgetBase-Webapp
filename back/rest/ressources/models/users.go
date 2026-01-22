@@ -1,15 +1,17 @@
 package models
 
 import (
+	"time"
 	"workbench/budgetBase/rest/ressources/crud/_extend"
 )
 
 type User struct {
-	ID         string                       `json:"id"`
-	Username   string                       `json:"username"`
-	Password   string                       `json:"-"`
-	Email      string                       `json:"email"`
-	Role       string                       `json:"role"`
+	ID         string                       `json:"id" db:"id"`
+	Username   string                       `json:"username" db:"username"`
+	Password   string                       `json:"-" db:"password_hash"`
+	Email      string                       `json:"email db:"email"`
+	Role       string                       `json:"role" db:"role"`
+	CreatedAt  time.Time                    `json:"created_at" db:"created_at"`
 	CrudEngine *_extend.Extend[User, *User] `json:"-" db:"-"`
 }
 

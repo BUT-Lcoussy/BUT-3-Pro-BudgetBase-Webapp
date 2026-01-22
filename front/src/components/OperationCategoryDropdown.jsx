@@ -92,6 +92,8 @@
 
 import React, { useState, useRef, useEffect } from "react";
 
+import { useAuth } from "../contexts/AuthContext";
+
 export default function OperationCategoryDropdown({
   year,
   categories,
@@ -100,6 +102,7 @@ export default function OperationCategoryDropdown({
   selectedIds = [],
   onUpdate,
 }) {
+  const { authFetch } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const ref = useRef(null);
@@ -138,7 +141,7 @@ export default function OperationCategoryDropdown({
       
       const url = `/api/v1/analyse/${year}/detail/${encodedOld}/recategorize/${encodedNew}`;
       
-      const res = await fetch(url, {
+      const res = await authFetch(url, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids: targetIds }),
@@ -173,7 +176,7 @@ export default function OperationCategoryDropdown({
       
       const url = `/api/v1/analyse/${year}/detail/${encodedCat}/uncategorize`;
       
-      const res = await fetch(url, {
+      const res = await authFetch(url, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids: targetIds }),
