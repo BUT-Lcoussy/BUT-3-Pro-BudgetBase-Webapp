@@ -29,6 +29,7 @@
                 "formulahendry.auto-close-tag": {},          
                 "zxh404.vscode-proto3": {},          
                 "xabikos.ReactSnippets": {},
+                // "terrastruct.d2": {},
                 "webben.browserslist": {
                     "registry": "openvsx",
                     "version": "11.0.0"

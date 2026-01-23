@@ -71,7 +71,8 @@ deploy_on_kubernetes:
     - export DOCKER_IMAGE_TAG_HARBOR="${FULL_IMAGE_WEBAPP}"
     - export CONTAINER_PORT="8080"
     - export POSTGRESQL_ADDON_URI="postgres://${DB_USER}:${DB_PASSWORD}@${APP_DB_NAME}-svc:5432/${DB_DATABASE}"
-    - export LINKER_DOMAIN_PORT="linker-svc.${K8S_NAMESPACE}.svc.cluster.local:50051"
+    - export LINKER_DOMAIN_PORT=$LINKER_DOMAIN_PORT
+    # - export LINKER_DOMAIN_PORT="linker-svc.${K8S_NAMESPACE}.svc.cluster.local:50051"
     - export DEFAULT_ADMIN_USERNAME=$DEFAULT_ADMIN_USERNAME
     - export DEFAULT_ADMIN_EMAIL=$DEFAULT_ADMIN_EMAIL
     - export DEFAULT_ADMIN_PASSWORD=$DEFAULT_ADMIN_PASSWORD
