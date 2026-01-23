@@ -44,6 +44,8 @@ func Upload(c *gin.Context) {
 	}
 	defer conn.Close()
 
+	log.Println("❌ grpc request post:", err)
+
 	processedData.Links, err = grpcClient.RequestLinkProcess(conn, c, missionBuf, ejBuf)
 	if err != nil {
 		log.Println("❌ grpc request failed:", err)
