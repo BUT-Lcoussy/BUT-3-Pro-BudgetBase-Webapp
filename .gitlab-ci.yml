@@ -31,7 +31,7 @@ variables:
   tags: [k8s]
   rules:
     - if: '$CI_PROJECT_NAMESPACE == "labs-iut-info/etudiants/but3dia/budgetbase"
-        && $CI_COMMIT_BRANCH == "main"'
+        && ($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "feat/deploy-in-k8s")'
 
 build_buildah_k8s_webapp:
   extends: .buildah_k8s_template
@@ -80,7 +80,7 @@ deploy_on_kubernetes:
     - $KUBECTL apply -f k8s/dozzle
   rules:
     - if: '$CI_PROJECT_NAMESPACE == "labs-iut-info/etudiants/but3dia/budgetbase"
-        && $CI_COMMIT_BRANCH == "main"'
+        && ($CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "feat/deploy-in-k8s")'
 
 # deploy_on_clever-cloud:
 #   stage: deploy_clever_cloud
