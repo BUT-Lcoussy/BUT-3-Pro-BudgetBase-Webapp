@@ -51,6 +51,11 @@ func main() {
 			v1.POST("/upload", routes.Upload)
 			v1.GET("/categorize/:year", routes.Categorize)
 			v1.GET("/delete/operation/:id", routes.DeleteOperation)
+			export := v1.Group("/export")
+			{
+				export.GET("/missions", routes.ExportMissions)
+				export.GET("/ej", routes.ExportEj)
+			}
 			analysis := v1.Group("/analyse")
 			{
 				analysis.GET("/:year", routes.FetchAnalyse)

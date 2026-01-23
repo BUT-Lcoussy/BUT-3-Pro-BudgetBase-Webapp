@@ -543,6 +543,22 @@ export default function AnalyseDetailPage() {
           />
         </div>
       </div>
+<a
+  href={`/api/v1/export/missions?year=${year}`}
+  className="btn"
+>
+  Export Missions
+</a>
+
+<a
+  href={`/api/v1/export/ej?year=${year}`}
+  className="btn"
+>
+  Export EJ
+</a>
+
+
+
     </div>
   );
 }
