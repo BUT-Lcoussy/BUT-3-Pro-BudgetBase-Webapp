@@ -17,11 +17,6 @@ func (e *OperationExtend) LinkToCategory(ctx context.Context, pool *pgxpool.Pool
         SET ac_id = $1
         WHERE op_id = $2
 	`
-	// query := `
-	// 	INSERT INTO budgetbase.op_analysis_category (ac_id, op_id)
-	// 	VALUES ($1, $2)
-	// 	ON CONFLICT (ac_id, op_id) DO NOTHING
-	// `
 
 	for _, opId := range opIds.OpIds {
 		batch.Queue(query, opIds.CategoryId, opId)

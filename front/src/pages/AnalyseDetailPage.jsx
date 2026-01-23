@@ -203,7 +203,10 @@ import BudgetEntityDropdown from "../components/BudgetEntityDropdown";
 import DateRangePicker from "../components/DateRangePicker";
 import CategorizeButton from "../components/CategorizeButton";
 
+import { useAuth } from "../contexts/AuthContext";
+
 export default function AnalyseDetailPage() {
+  const { authFetch } = useAuth();
   const { year } = useParams();
   const navigate = useNavigate();
   
@@ -246,7 +249,7 @@ export default function AnalyseDetailPage() {
     selectedBes.forEach(id => params.append("be", id));
 
     try {
-      const res = await fetch(`/api/v1/analyse/${year}/detail?${params.toString()}`);
+      const res = await authFetch(`/api/v1/analyse/${year}/detail?${params.toString()}`);
       if (!res.ok) throw new Error("Erreur réseau");
       const data = await res.json();
       
@@ -283,7 +286,7 @@ export default function AnalyseDetailPage() {
       // const url = `/api/v1/analyse/${encodeURIComponent(year)}/categorize`; // Vérifiez votre route back
       // Si la route est différente (ex: via le bouton Home), ajustez ici. 
       // Je reprends la logique précédente générique :
-      const res = await fetch(`/api/v1/categorize/${encodeURIComponent(year)}`);
+      const res = await authFetch(`/api/v1/categorize/${encodeURIComponent(year)}`);
       
       if (!res.ok) throw new Error("Erreur back");
       setNotification("Catégorisation terminée, rechargement...");
@@ -351,7 +354,7 @@ export default function AnalyseDetailPage() {
       const params = new URLSearchParams();
       selectedBes.forEach(id => params.append("be", id));
       const url = `/api/v1/analyse/${year}/detail/${encodeURIComponent(expandedCategory)}?${params.toString()}`;
-      const res = await fetch(url);
+      const res = await authFetch(url);
       if (!res.ok) throw new Error("Erreur fetch ops");
       const data = await res.json();
       setOperations(data.operations || []);
@@ -368,7 +371,7 @@ export default function AnalyseDetailPage() {
     if (!window.confirm("Voulez-vous retirer cette opération de la catégorie ?")) return;
     try {
       const url = `/api/v1/analyse/${year}/detail/${encodeURIComponent(expandedCategory)}/uncategorize`;
-      const res = await fetch(url, {
+      const res = await authFetch(url, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids: [opId] }),

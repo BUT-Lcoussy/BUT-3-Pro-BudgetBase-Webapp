@@ -3,7 +3,10 @@ import { Link } from "react-router-dom";
 import { useDropzone } from "react-dropzone";
 import Notification from "../components/Notification";
 
+import { useAuth } from "../contexts/AuthContext";
+
 export default function UploadPage() {
+  const { authFetch } = useAuth();
   const [files, setFiles] = useState([]); // Tableau d'objets { id, file, type }
   const [notification, setNotification] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -55,7 +58,7 @@ export default function UploadPage() {
     });
 
     try {
-      const response = await fetch("/api/v1/upload", {
+      const response = await authFetch("/api/v1/upload", {
         method: "POST",
         body: formData,
       });

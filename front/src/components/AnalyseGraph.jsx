@@ -10,6 +10,8 @@ import {
   Cell,
 } from "recharts";
 
+import { useAuth } from "../contexts/AuthContext";
+
 const currencyFormatter = new Intl.NumberFormat("fr-FR", {
   style: "currency",
   currency: "EUR",
@@ -47,6 +49,7 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export default function AnalyseGraph({ selectedYear }) {
+  const { authFetch } = useAuth();
   const [data, setData] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -65,7 +68,7 @@ export default function AnalyseGraph({ selectedYear }) {
     setLoading(true);
     setError("");
 
-    fetch(`/api/v1/analyse/${encodeURIComponent(selectedYear)}`, {
+    authFetch(`/api/v1/analyse/${encodeURIComponent(selectedYear)}`, {
       signal: controller.signal,
     })
       .then((res) => {

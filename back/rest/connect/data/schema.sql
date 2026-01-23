@@ -5,6 +5,7 @@
 -- DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
 -- DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
 -- DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
+-- DROP TYPE  IF EXISTS budgetbase.user_role CASCADE;
 
 -- DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
 -- DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
@@ -12,6 +13,7 @@
 -- DROP TABLE IF EXISTS budgetbase.operation CASCADE;
 -- DROP TABLE IF EXISTS budgetbase.mission CASCADE;
 -- DROP TABLE IF EXISTS budgetbase.ej CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.users CASCADE;
 
 -- =======================
 -- Schema budgetbase
@@ -54,8 +56,23 @@ BEGIN
             'Missions - Enseignants'
         );
     END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'user_role') THEN
+        CREATE TYPE user_role AS ENUM ('admin', 'member', 'guest');
+    END IF;
 END
 $$;
+
+-- =======================
+-- Table Users (Application)
+-- =======================
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    email TEXT,
+    role user_role NOT NULL DEFAULT 'guest',
+    created_at TIMESTAMP DEFAULT NOW()
+);
 
 -- =======================
 -- Table EJ
