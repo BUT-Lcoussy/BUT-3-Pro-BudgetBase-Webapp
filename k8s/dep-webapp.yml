@@ -29,5 +29,11 @@ spec:
               value: "${POSTGRESQL_ADDON_URI}"
             - name: LINKER_DOMAIN_PORT
               value: "${LINKER_DOMAIN_PORT}"
+            - name: DEFAULT_ADMIN_USERNAME
+              value: "${DEFAULT_ADMIN_USERNAME}"
+            - name: DEFAULT_ADMIN_EMAIL
+              value: "${DEFAULT_ADMIN_EMAIL}"
+            - name: DEFAULT_ADMIN_PASSWORD
+              value: "${DEFAULT_ADMIN_PASSWORD}"
       imagePullSecrets:
         - name: gitlab-auth

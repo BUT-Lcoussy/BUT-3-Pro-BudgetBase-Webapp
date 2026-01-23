@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"os"
 
@@ -85,6 +86,9 @@ func main() {
 
 	env := os.Getenv("APP_ENV")
 	if env == "prod" {
+		if err := newHub.Users.CreateDefaultAdmin(context.Background(), connect.GetPool()); err != nil {
+			log.Printf("⚠️ Initialisation Admin: %v", err)
+		}
 		static.SetupStatic(r)
 	}
 
