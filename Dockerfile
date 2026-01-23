@@ -17,6 +17,7 @@ ENV APP_ENV=prod
 
 COPY --from=frontend /frontend/dist /opt/budgetBase/static
 COPY --from=backend /backend/server /opt/budgetBase/server
+COPY --from=backend /backend/rest/connect/data /opt/budgetBase/data
 
 WORKDIR /opt/budgetBase
 
