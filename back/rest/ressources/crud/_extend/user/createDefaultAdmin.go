@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"workbench/budgetBase/rest/utils/authentication"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -28,7 +29,7 @@ func (u *UserExtend) CreateDefaultAdmin(ctx context.Context, pool *pgxpool.Pool)
 		return fmt.Errorf("❌ Erreur lors de la vérification de l'admin: %v", err)
 	}
 
-	hashedPassword, err := HashPassword(adminPass)
+	hashedPassword, err := authentication.HashPassword(adminPass)
 	if err != nil {
 		log.Fatalf("Erreur lors du hashage du mot de passe admin: %v", err)
 	}
