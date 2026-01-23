@@ -203,22 +203,29 @@ import BudgetEntityDropdown from "../components/BudgetEntityDropdown";
 import DateRangePicker from "../components/DateRangePicker";
 import CategorizeButton from "../components/CategorizeButton";
 
+import { useAuth } from "../contexts/AuthContext";
+
 export default function AnalyseDetailPage() {
+  const { authFetch } = useAuth();
   const { year } = useParams();
   const navigate = useNavigate();
-
+  
   const [loading, setLoading] = useState(true);
   const [notification, setNotification] = useState(null);
   const [isCategorizing, setIsCategorizing] = useState(false);
 
-  const DEFAULT_CRBS = ["CRB09/INFO/INFO", "CRB14/CFA IUT/BUT INFO"];
+  // --- CONSTANTES ---
+  const DEFAULT_CRBS = [
+    atob('Q1JCMDkvSU5GTy9JTkZP'),             
+    atob('Q1JCMTQvQ0ZBIElVVC9CVVQgSU5GTw==')
+  ];
 
   // Données
   const [budgetEntities, setBudgetEntities] = useState([]);
   const [categories, setCategories] = useState([]);
-
+  
   // États d'interaction
-  const [selectedBes, setSelectedBes] = useState(DEFAULT_CRBS);
+  const [selectedBes, setSelectedBes] = useState(DEFAULT_CRBS); 
 
   const [expandedCategory, setExpandedCategory] = useState(null);
   const [operations, setOperations] = useState([]);
@@ -226,22 +233,41 @@ export default function AnalyseDetailPage() {
 
   // --- Helpers ---
   const getSmartLabel = (id) => {
-    const entity = budgetEntities.find((e) => e.id === id);
+    const entity = budgetEntities.find(e => e.id === id);
     if (!entity) return id;
     if (!entity.crb) return entity.ae || entity.id;
-    const sameCrbCount = budgetEntities.filter(
-      (e) => e.crb === entity.crb,
-    ).length;
+    const sameCrbCount = budgetEntities.filter(e => e.crb === entity.crb).length;
     if (sameCrbCount === 1) return entity.crb;
-    const sameSoCount = budgetEntities.filter(
-      (e) => e.crb === entity.crb && e.so === entity.so,
-    ).length;
+    const sameSoCount = budgetEntities.filter(e => e.crb === entity.crb && e.so === entity.so).length;
     if (sameSoCount === 1) return `${entity.crb} - ${entity.so}`;
     return [entity.crb, entity.so, entity.sub_so].filter(Boolean).join(" - ");
   };
 
+  const fetchGlobalData = async () => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    selectedBes.forEach(id => params.append("be", id));
+
+    try {
+      const res = await authFetch(`/api/v1/analyse/${year}/detail?${params.toString()}`);
+      if (!res.ok) throw new Error("Erreur réseau");
+      const data = await res.json();
+      
+      setCategories(data.analyse?.categories || []);
+      setBudgetEntities(prev => {
+          if (prev.length === 0) return data.budget_entities || [];
+          return prev;
+      });
+    } catch (err) {
+      console.error(err);
+      setNotification("Impossible de charger les données détaillées.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const removeBe = (id) => {
-    setSelectedBes((prev) => prev.filter((item) => item !== id));
+      setSelectedBes(prev => prev.filter(item => item !== id));
   };
 
   const handleResetDefaults = () => {
@@ -249,7 +275,7 @@ export default function AnalyseDetailPage() {
   };
 
   const handleYearChange = ({ year: newYear }) => {
-    navigate(`/${newYear}/detail`); // On reste sur la page détail quand on change l'année
+    navigate(`/${newYear}/detail`);
   };
 
   const handleCategorize = async () => {
@@ -257,12 +283,14 @@ export default function AnalyseDetailPage() {
     setNotification("");
     setIsCategorizing(true);
     try {
-      const url = `/api/v1/categorize/${encodeURIComponent(year)}`;
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Erreur back");
+      // const url = `/api/v1/analyse/${encodeURIComponent(year)}/categorize`; // Vérifiez votre route back
+      // Si la route est différente (ex: via le bouton Home), ajustez ici. 
+      // Je reprends la logique précédente générique :
+      const res = await authFetch(`/api/v1/categorize/${encodeURIComponent(year)}`);
+      
+      if (!res.ok) throw new Error("Erreur back");
       setNotification("Catégorisation terminée, rechargement...");
-      // Recharger la page pour voir les nouveaux résultats
-      window.location.reload();
+      window.location.reload(); 
     } catch (err) {
       console.error(err);
       setNotification("Erreur lors de la catégorisation.");
@@ -270,47 +298,50 @@ export default function AnalyseDetailPage() {
       setIsCategorizing(false);
     }
   };
-
+  
   // --- Effects ---
-
-  // 1. Reset partiel quand l'année change (on garde les filtres par défaut si besoin, ou on reset)
   useEffect(() => {
     setExpandedCategory(null);
     setOperations([]);
-    // Note: On ne vide pas selectedBes ici pour garder la sélection utilisateur si on change d'année
-    setBudgetEntities([]);
+    setBudgetEntities([]); 
   }, [year]);
 
-  // 2. Fetch Data
   useEffect(() => {
     if (!year) return;
-    setLoading(true);
-
-    const params = new URLSearchParams();
-    selectedBes.forEach((id) => params.append("be", id));
-
-    fetch(`/api/v1/analyse/${year}/detail?${params.toString()}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Erreur réseau");
-        return res.json();
-      })
-      .then((data) => {
-        setCategories(data.analyse?.categories || []);
-        setBudgetEntities((prev) => {
-          if (prev.length === 0) return data.budget_entities || [];
-          return prev;
-        });
-      })
-      .catch((err) => {
-        console.error(err);
-        setNotification("Impossible de charger les données détaillées.");
-      })
-      .finally(() => setLoading(false));
+    fetchGlobalData();
   }, [year, selectedBes]);
+  // useEffect(() => {
+  //   if (!year) return;
+  //   setLoading(true);
 
-  // 3. Fetch Operations
+  //   const params = new URLSearchParams();
+  //   selectedBes.forEach(id => params.append("be", id));
+
+  //   fetch(`/api/v1/analyse/${year}/detail?${params.toString()}`)
+  //     .then((res) => {
+  //       if (!res.ok) throw new Error("Erreur réseau");
+  //       return res.json();
+  //     })
+  //     .then((data) => {
+  //       setCategories(data.analyse?.categories || []);
+  //       setBudgetEntities(prev => {
+  //           if (prev.length === 0) return data.budget_entities || [];
+  //           return prev;
+  //       });
+  //     })
+  //     .catch((err) => {
+  //       console.error(err);
+  //       setNotification("Impossible de charger les données détaillées.");
+  //     })
+  //     .finally(() => setLoading(false));
+  // }, [year, selectedBes]);
+
   useEffect(() => {
-    if (!expandedCategory) return;
+    // Si on ferme la catégorie, on vide les ops
+    if (!expandedCategory) {
+        setOperations([]);
+        return;
+    }
     fetchOperations();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expandedCategory, selectedBes]);
@@ -321,9 +352,9 @@ export default function AnalyseDetailPage() {
     setOperations([]);
     try {
       const params = new URLSearchParams();
-      selectedBes.forEach((id) => params.append("be", id));
+      selectedBes.forEach(id => params.append("be", id));
       const url = `/api/v1/analyse/${year}/detail/${encodeURIComponent(expandedCategory)}?${params.toString()}`;
-      const res = await fetch(url);
+      const res = await authFetch(url);
       if (!res.ok) throw new Error("Erreur fetch ops");
       const data = await res.json();
       setOperations(data.operations || []);
@@ -335,36 +366,57 @@ export default function AnalyseDetailPage() {
     }
   };
 
+  // Action unitaire (poubelle)
   const handleDelete = async (opId) => {
-    if (!window.confirm("Confirmer la suppression ?")) return;
+    if (!window.confirm("Voulez-vous retirer cette opération de la catégorie ?")) return;
     try {
-      const res = await fetch(`/api/v1/delete/operation/${opId}`);
+      const url = `/api/v1/analyse/${year}/detail/${encodeURIComponent(expandedCategory)}/uncategorize`;
+      const res = await authFetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: [opId] }),
+      });
       if (!res.ok) throw new Error("Erreur suppression");
-      setOperations((prev) => prev.filter((o) => o.id !== opId));
-      setNotification("Opération supprimée.");
+      setOperations((prev) => prev.filter(o => o.id !== opId));
+      setNotification("Opération retirée.");
       setTimeout(() => setNotification(null), 2000);
     } catch (err) {
       setNotification("Erreur suppression.");
     }
   };
 
+  const handleRefresh = () => {
+    fetchGlobalData();
+    if (expandedCategory) {
+        fetchOperations();
+    }
+  };
+
+  // --- Préparation des Données pour le Tableau ---
+  
+  // 1. Séparer "À catégoriser" du reste
+  const specialCatName = "À catégoriser";
+  const toCategorizeData = categories.find(c => c.category === specialCatName);
+  const standardCategories = categories.filter(c => c.category !== specialCatName);
+
+  // 2. Calcul du Total Annuel
+  const totalYearAE = categories.reduce((sum, cat) => sum + cat.total_ae, 0);
+
   // --- RENDER ---
   if (loading && budgetEntities.length === 0) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="flex flex-col items-center">
-          <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
-          <p className="text-slate-500 font-medium">
-            Chargement des détails...
-          </p>
+      return (
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+            <div className="flex flex-col items-center">
+                <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-3"></div>
+                <p className="text-slate-500 font-medium">Chargement des détails...</p>
+            </div>
         </div>
-      </div>
-    );
+      );
   }
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-800 p-6 md:p-10">
-      {/* --- HEADER IDENTIQUE HOME --- */}
+      {/* HEADER */}
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 mb-10">
         <div>
           <DateRangePicker year={year} onChange={handleYearChange} />
@@ -383,82 +435,39 @@ export default function AnalyseDetailPage() {
         </div>
       )}
 
-      {/* --- CONTENU --- */}
-      <div className="max-w-7xl mx-auto">
-        {/* Navigation Breadcrumb / Retour */}
-        <div className="mb-6">
-          <Link
-            to={`/${year}`}
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+      <div className="relative p-4 pl-20 pr-20 border-b border-gray-200 bg-gray-50 w-screen left-1/2 right-1/2 -ml-[50vw] -mr-[50vw]">
+        <div className="relative z-20">
+        {/* <div className="sticky top-10 z-20"> */}
+          {/* Breadcrumb */}
+          <div className="mb-6">
+            <Link
+              to={`/${year}`}
+              className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              />
-            </svg>
-            Retour à la vue d'ensemble
-          </Link>
-        </div>
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                />
+              </svg>
+              Retour à la vue d'ensemble
+            </Link>
+          </div>
 
-        {/* --- ZONE DE FILTRES --- */}
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8 mb-8 transition-shadow hover:shadow-md">
-          <div className="flex flex-col lg:flex-row gap-8">
-            {/* Colonne Gauche: Dropdown */}
-            <div className="w-full lg:w-80 flex-shrink-0">
-              <label className="block text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
-                <svg
-                  className="w-4 h-4 text-indigo-500"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                  />
-                </svg>
-                Filtrer par Entité
-              </label>
-              <BudgetEntityDropdown
-                entities={budgetEntities}
-                selectedIds={selectedBes}
-                onChange={setSelectedBes}
-              />
-            </div>
-
-            {/* Colonne Droite: Tags Sélectionnés */}
-            <div className="flex-1 lg:border-l lg:border-slate-100 lg:pl-8 pt-4 lg:pt-0">
-              {/* Header de section avec le bouton RESET */}
-              <div className="flex items-center justify-between mb-4">
-                <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                  Filtres actifs
-                </h4>
-
-                {/* BOUTON RESET (Style moderne Gradient Slate) */}
-                <button
-                  onClick={handleResetDefaults}
-                  className="
-                            group relative flex items-center justify-center gap-2 px-3 py-1.5
-                            text-xs font-bold tracking-wide text-white
-                            bg-gradient-to-r from-slate-500 to-slate-600
-                            hover:from-slate-600 hover:to-slate-700
-                            rounded-full shadow-sm hover:shadow-md transition-all duration-300
-                            hover:-translate-y-0.5 active:translate-y-0 active:scale-95
-                        "
-                  title="Remettre les filtres par défaut"
-                >
+          {/* Filtres */}
+          <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 md:p-8 mb-8">
+            <div className="flex flex-col lg:flex-row gap-8">
+              <div className="w-full lg:w-80 flex-shrink-0">
+                <label className="block text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
                   <svg
-                    className="w-3 h-3"
+                    className="w-4 h-4 text-indigo-500"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -467,78 +476,94 @@ export default function AnalyseDetailPage() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth="2"
-                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
                     />
                   </svg>
-                  <span>Défaut</span>
-                </button>
+                  Filtrer par Entité
+                </label>
+                <BudgetEntityDropdown
+                  entities={budgetEntities}
+                  selectedIds={selectedBes}
+                  onChange={setSelectedBes}
+                />
               </div>
-
-              {selectedBes.length === 0 ? (
-                <div className="flex items-center gap-2 text-slate-400 italic text-sm bg-slate-50 p-3 rounded-lg border border-dashed border-slate-200">
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+              <div className="flex-1 lg:border-l lg:border-slate-100 lg:pl-8 pt-4 lg:pt-0">
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                    Filtres actifs
+                  </h4>
+                  <button
+                    onClick={handleResetDefaults}
+                    className="group relative flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-white bg-slate-500 hover:bg-slate-600 rounded-full shadow-sm transition-all"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                  Toutes les entités sont affichées (Vue Globale).
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {selectedBes.map((id) => (
-                    <span
-                      key={id}
-                      onClick={() => removeBe(id)}
-                      className="
-                                    cursor-pointer select-none inline-flex items-center gap-2 px-3 py-1.5 
-                                    rounded-full text-sm font-semibold 
-                                    bg-indigo-50 text-indigo-700 border border-indigo-100
-                                    hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 
-                                    transition-all duration-200
-                                "
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth={1.5}
+                      stroke="currentColor"
+                      className="size-6"
                     >
-                      {getSmartLabel(id)}
-                      <svg
-                        className="w-3.5 h-3.5 opacity-60"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
-                    </span>
-                  ))}
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"
+                      />
+                    </svg>
+                    <span>Défaut</span>
+                  </button>
                 </div>
-              )}
+                {selectedBes.length === 0 ? (
+                  <div className="flex items-center gap-2 text-slate-400 italic text-sm bg-slate-50 p-3 rounded-lg border border-dashed border-slate-200">
+                    Toutes les entités sont affichées (Vue Globale).
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {selectedBes.map((id) => (
+                      <span
+                        key={id}
+                        onClick={() => removeBe(id)}
+                        className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-all"
+                      >
+                        {getSmartLabel(id)}
+                        <svg
+                          className="w-3.5 h-3.5 opacity-60"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="M6 18L18 6M6 6l12 12"
+                          />
+                        </svg>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>{" "}
-        </div>
+          </div>
 
-        {/* --- TABLEAU --- */}
+        </div>
+        {/* TABLEAU */}
         <div className="animate-fadeIn">
           <AnalysisTable
-            title={
-              selectedBes.length > 0 ? "Détails filtrés" : "Détails globaux"
-            }
-            categories={categories}
-            isExpandable={true}
+            // Données séparées
+            toCategorizeData={toCategorizeData}
+            categories={standardCategories}
+            totalYearAE={totalYearAE} // On passe le total
+            // Etats
             expandedCategory={expandedCategory}
-            onToggleCategory={setExpandedCategory}
+            onToggleCategory={(cat) =>
+              setExpandedCategory((prev) => (prev === cat ? null : cat))
+            } // Toggle logic
             operations={operations}
             loadingOps={loadingOps}
+            onRefresh={handleRefresh}
+            // Callbacks
             onDeleteOperation={handleDelete}
           />
         </div>

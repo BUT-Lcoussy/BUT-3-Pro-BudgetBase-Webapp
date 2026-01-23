@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"os"
 	"workbench/budgetBase/grpcClient"
-	"workbench/budgetBase/rest/ressources"
+	"workbench/budgetBase/rest/utils/buffer"
 
 	"github.com/gin-gonic/gin"
 	"google.golang.org/grpc"
@@ -14,18 +14,18 @@ import (
 )
 
 func Upload(c *gin.Context) {
-	missionBuf, err := ressources.ReadUploadedCSV(c, "mission")
+	missionBuf, err := buffer.ReadUploadedCSV(c, "mission")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "read missions uploaded failed"})
 		return
 	}
-	ejBuf, err := ressources.ReadUploadedCSV(c, "ej")
+	ejBuf, err := buffer.ReadUploadedCSV(c, "ej")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "read ejs uploaded failed"})
 		return
 	}
 
-	processedData, err := ressources.ExtractAndProcessedData(missionBuf, ejBuf)
+	processedData, err := buffer.ExtractAndProcessedData(missionBuf, ejBuf)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "extract and data processing failed"})
 		return
@@ -51,16 +51,16 @@ func Upload(c *gin.Context) {
 		return
 	}
 
-	ressources.EnsureEnumValues(context.Background(), *processedData.AllCrbs, *processedData.AllSos, *processedData.AllSubSos)
+	buffer.EnsureEnumValues(context.Background(), *processedData.AllCrbs, *processedData.AllSos, *processedData.AllSubSos)
 
 	if processedData.MissionBuf != nil {
-		ressources.InsertDataInTable("mission", *processedData.MissionBuf)
+		buffer.InsertDataInTable("mission", *processedData.MissionBuf)
 	}
 	if processedData.EjBuf != nil {
-		ressources.InsertDataInTable("ej", *processedData.EjBuf)
+		buffer.InsertDataInTable("ej", *processedData.EjBuf)
 	}
 	if processedData.BudgetEntityBuf != nil {
-		ressources.InsertDataInTable("budget_entity", *processedData.BudgetEntityBuf)
+		buffer.InsertDataInTable("budget_entity", *processedData.BudgetEntityBuf)
 	}
 
 	if processedData.Links != nil {
@@ -70,7 +70,7 @@ func Upload(c *gin.Context) {
 				rows = append(rows, []interface{}{l.MissionID, l.EjID})
 			}
 
-			if err = ressources.InsertRowsByTransaction(
+			if err = buffer.InsertRowsByTransaction(
 				"mission_ej",
 				[]string{"mission_id", "ej_id"},
 				rows,
@@ -92,7 +92,7 @@ func Upload(c *gin.Context) {
 				}
 				rows = append(rows, []interface{}{l.BeID, opID, l.Ae})
 			}
-			if err = ressources.InsertRowsByTransaction(
+			if err = buffer.InsertRowsByTransaction(
 				"op_budget_entity",
 				[]string{"be_id", "op_id", "ae"},
 				rows,

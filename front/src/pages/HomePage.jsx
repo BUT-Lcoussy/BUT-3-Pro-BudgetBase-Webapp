@@ -8,7 +8,10 @@ import DateRangePicker from "../components/DateRangePicker";
 import DetailButton from "../components/DetailButton";
 import AnalyseGraph from "../components/AnalyseGraph";
 
+import { useAuth } from "../contexts/AuthContext";
+
 export default function HomePage() {
+  const { authFetch } = useAuth();
   const { year } = useParams();
   const navigate = useNavigate();
 
@@ -25,7 +28,7 @@ useEffect(() => {
         setHasAnalyzed(false);
         try {
             const url = `/api/v1/analyse/${encodeURIComponent(year)}`;
-            const response = await fetch(url);
+            const response = await authFetch(url);
             
             if (response.ok) {
                 setHasAnalyzed(true);
@@ -48,7 +51,7 @@ useEffect(() => {
     setIsCategorizing(true);
     try {
       const url = `/api/v1/categorize/${encodeURIComponent(year)}`;
-      const response = await fetch(url);
+      const response = await authFetch(url);
       if (!response.ok) throw new Error("Erreur back");
       setNotification("Catégorisation terminée avec succès !");
       window.location.reload(); 

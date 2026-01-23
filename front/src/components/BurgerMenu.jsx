@@ -1,8 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useYears } from "../contexts/YearsContext";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function BurgerMenu({ open, onClose, selectedDate }) {  
+  const { user } = useAuth();
   const { availableYears } = useYears();
   const hasData = availableYears.includes(selectedDate);
 
@@ -116,6 +118,23 @@ return (
             }
             label="Importer des fichiers"
           />
+          {user && user.role === "admin" && (
+            <>
+              <div className="my-4 border-t border-slate-100"></div>
+              <MenuItem
+                to="/admin/users"
+                onClick={onClose}
+                icon={
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"
+                  />
+                }
+                label="Administration"
+              />
+            </>
+          )}
         </nav>
 
         <div className="pt-6 border-t border-slate-100">

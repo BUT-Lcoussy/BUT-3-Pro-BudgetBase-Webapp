@@ -34,6 +34,5 @@ back/*__debug_*
 core
 
 node_modules*
-**static
 
 **.csv

@@ -1,4 +1,4 @@
-package ressources
+package static
 
 import (
 	"crypto/md5"
@@ -11,7 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func StaticServeHandler() gin.HandlerFunc {
+func staticServeHandler() gin.HandlerFunc {
 	data := []byte(time.Now().String())
 	etag := fmt.Sprintf("W/%x", md5.Sum(data))
 
@@ -32,5 +32,5 @@ func StaticServeHandler() gin.HandlerFunc {
 
 func SetupStatic(r *gin.Engine) {
 	r.Use(static.Serve("/", static.LocalFile("static", false)))
-	r.NoRoute(StaticServeHandler())
+	r.NoRoute(staticServeHandler())
 }

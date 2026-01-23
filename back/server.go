@@ -5,9 +5,13 @@ import (
 	"os"
 
 	"workbench/budgetBase/rest/connect"
-	"workbench/budgetBase/rest/ressources"
 	"workbench/budgetBase/rest/ressources/hub"
 	"workbench/budgetBase/rest/routes"
+	"workbench/budgetBase/rest/routes/authentication"
+	"workbench/budgetBase/rest/routes/categories"
+	fetchanalyse "workbench/budgetBase/rest/routes/fetchAnalyse"
+	authutils "workbench/budgetBase/rest/utils/authentication"
+	"workbench/budgetBase/rest/utils/static"
 
 	"github.com/gin-gonic/gin"
 )
@@ -30,7 +34,7 @@ func main() {
 	r.Use(
 		func(c *gin.Context) {
 			c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-			c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 			c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 			if c.Request.Method == "OPTIONS" {
 				c.AbortWithStatus(204)
@@ -47,22 +51,39 @@ func main() {
 	{
 		v1 := api.Group("/v1")
 		{
-			v1.GET("/available-years", routes.FetchAvailableYears)
-			v1.POST("/upload", routes.Upload)
-			v1.GET("/categorize/:year", routes.Categorize)
-			v1.GET("/delete/operation/:id", routes.DeleteOperation)
-			analysis := v1.Group("/analyse")
+			v1.POST("/login", authentication.Login)
+		}
+
+		protected := api.Group("/v1")
+		protected.Use(authutils.AuthMiddleware())
+		{
+			admin := protected.Group("/admin")
+			admin.Use(authutils.AdminOnly())
 			{
-				analysis.GET("/:year", routes.FetchAnalyse)
-				analysis.GET("/:year/detail", routes.FetchAnalyseDetailled)
-				analysis.GET("/:year/detail/:category", routes.FetchFilteredDetailledCategory)
+				admin.GET("/users", authentication.ListUsers)
+				admin.POST("/users", authentication.CreateUser)
+				admin.PUT("/users/:id", authentication.UpdateUser)
+				admin.DELETE("/users/:id", authentication.DeleteUser)
+			}
+
+			protected.GET("/available-years", fetchanalyse.FetchAvailableYears)
+			protected.POST("/upload", routes.Upload)
+			protected.GET("/categorize/:year", categories.Categorize)
+
+			analysis := protected.Group("/analyse")
+			{
+				analysis.GET("/:year", fetchanalyse.FetchAnalyse)
+				analysis.GET("/:year/detail", fetchanalyse.FetchAnalyseDetailled)
+				analysis.GET("/:year/detail/:category", fetchanalyse.FetchFilteredDetailledCategory)
+				analysis.PUT("/:year/detail/:category/uncategorize", categories.UncategorizeOperation)
+				analysis.PUT("/:year/detail/:category/recategorize/:newCategory", categories.RecategorizeOperation)
 			}
 		}
 	}
 
 	env := os.Getenv("APP_ENV")
 	if env == "prod" {
-		ressources.SetupStatic(r)
+		static.SetupStatic(r)
 	}
 
 	log.Printf("Server run on http://localhost:%s/", port)
