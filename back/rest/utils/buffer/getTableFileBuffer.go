@@ -2,12 +2,15 @@ package buffer
 
 import (
 	"bytes"
+	"fmt"
 
 	"github.com/gin-gonic/gin"
 )
 
 func ReadUploadedCSV(ctx *gin.Context, filename string) ([]byte, error) {
 	file, err := ctx.FormFile(filename)
+	fmt.Println(file)
+	fmt.Println(filename)
 	if err != nil {
 		return nil, nil
 	}

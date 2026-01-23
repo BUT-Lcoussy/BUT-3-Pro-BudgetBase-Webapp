@@ -61,6 +61,7 @@ export default function UploadPage() {
       const response = await authFetch("/api/v1/upload", {
         method: "POST",
         body: formData,
+        headers: {"noContent-Type":true}
       });
 
       if (!response.ok) throw new Error("Erreur technique lors de l'upload");
