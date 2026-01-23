@@ -21,7 +21,7 @@ func (u *UserExtend) CreateDefaultAdmin(ctx context.Context, pool *pgxpool.Pool)
 	}
 
 	var dummy int
-	err := pool.QueryRow(ctx, "SELECT 1 FROM users WHERE email = $1", adminEmail).Scan(&dummy)
+	err := pool.QueryRow(ctx, "SELECT 1 FROM budgetbase.users WHERE email = $1", adminEmail).Scan(&dummy)
 	if err == nil {
 		return fmt.Errorf("✅ L'admin par défaut existe déjà.")
 	}
