@@ -26,7 +26,7 @@ func (u *UserExtend) CreateDefaultAdmin(ctx context.Context, pool *pgxpool.Pool)
 		return fmt.Errorf("✅ L'admin par défaut existe déjà.")
 	}
 	if err != pgx.ErrNoRows {
-		return fmt.Errorf("❌ Erreur lors de la vérification de l'admin: %v", err)
+		fmt.Errorf("❌ Erreur lors de la vérification de l'admin: %v", err)
 	}
 
 	hashedPassword, err := authentication.HashPassword(adminPass)
