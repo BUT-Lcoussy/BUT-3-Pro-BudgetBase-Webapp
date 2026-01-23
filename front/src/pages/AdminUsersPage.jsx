@@ -87,7 +87,7 @@ export default function AdminUsersPage() {
   };
 
   const handleDelete = async (id) => {
-    if(!window.confirm("Supprimer ?")) return;
+    // if(!window.confirm("Supprimer ?")) return;
     try {
         await authFetch(`/api/v1/admin/users/${id}`, { method: "DELETE" });
         setUsers(users.filter(u => u.id !== id));
@@ -98,7 +98,7 @@ export default function AdminUsersPage() {
     <div className="min-h-screen bg-slate-50 p-6 md:p-10">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-10">
-            <h1 className="text-3xl font-bold text-slate-800">Admin Users</h1>
+            <h1 className="text-3xl font-bold text-slate-800">Administration</h1>
             <Link to="/" className="text-indigo-600 hover:underline">Accueil</Link>
         </div>
 
@@ -125,7 +125,7 @@ export default function AdminUsersPage() {
                         <label className="text-xs font-bold text-slate-500 uppercase">Rôle</label>
                         <select className="w-full p-2 border rounded-lg bg-white"
                             value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})}>
-                            <option value="member">Membre</option>
+                            <option value="member">Utilisateur</option>
                             <option value="admin">Administrateur</option>
                         </select>
                     </div>

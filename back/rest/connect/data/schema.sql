@@ -5,6 +5,7 @@
 -- DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
 -- DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
 -- DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
+-- DROP TYPE  IF EXISTS budgetbase.user_role CASCADE;
 
 -- DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
 -- DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
@@ -12,7 +13,7 @@
 -- DROP TABLE IF EXISTS budgetbase.operation CASCADE;
 -- DROP TABLE IF EXISTS budgetbase.mission CASCADE;
 -- DROP TABLE IF EXISTS budgetbase.ej CASCADE;
--- DROP TABLE IF EXISTS budgetbase.user CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.users CASCADE;
 
 -- =======================
 -- Schema budgetbase

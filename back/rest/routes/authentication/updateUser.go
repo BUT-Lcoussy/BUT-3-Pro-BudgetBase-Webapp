@@ -6,6 +6,7 @@ import (
 	"workbench/budgetBase/rest/ressources/crud/_extend/user"
 	"workbench/budgetBase/rest/ressources/hub"
 	"workbench/budgetBase/rest/ressources/models"
+	"workbench/budgetBase/rest/utils/authentication"
 
 	"github.com/gin-gonic/gin"
 )
@@ -26,15 +27,17 @@ func UpdateUser(c *gin.Context) {
 		return
 	}
 
+	hash, _ := authentication.HashPassword(input.Password)
+
 	userHub := hub.GetContextHub[user.UserExtend](c, "user")
 
 	newUser := &models.User{
-		ID:       id,
 		Username: input.Username,
-		Password: input.Password,
+		Password: hash,
 		Email:    input.Email,
 		Role:     input.Role,
 	}
+	newUser.SetID(id)
 
 	if err := userHub.Update(c, userHub.Pool, newUser); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{

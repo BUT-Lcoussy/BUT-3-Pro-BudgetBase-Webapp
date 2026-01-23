@@ -30,7 +30,7 @@ export default function LoginPage() {
             <p className="text-slate-500 mt-2">Connectez-vous à votre espace</p>
         </div>
 
-        {error && <div className="mb-6"><Notification message={error} /></div>}
+        {error && <div className="mb-6 mt-4 px-4 py-2 rounded-lg bg-red-100 text-red-700 font-medium">{"Mauvais identifiant / mot de passe"}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
