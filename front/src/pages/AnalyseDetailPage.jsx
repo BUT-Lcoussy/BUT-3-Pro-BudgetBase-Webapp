@@ -213,6 +213,7 @@ export default function AnalyseDetailPage() {
   const [loading, setLoading] = useState(true);
   const [notification, setNotification] = useState(null);
   const [isCategorizing, setIsCategorizing] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   // --- CONSTANTES ---
   const DEFAULT_CRBS = [
@@ -296,6 +297,58 @@ export default function AnalyseDetailPage() {
       setNotification("Erreur lors de la catégorisation.");
     } finally {
       setIsCategorizing(false);
+    }
+  };
+
+  const getExportUrl = (type) => {
+    const params = new URLSearchParams();
+    selectedBes.forEach((id) => params.append("be", id));
+    const queryString = params.toString();
+    if (!queryString) {
+      return `/api/v1/analyse/${year}/detail/export/${type}`;
+    }
+    return `/api/v1/analyse/${year}/detail/export/${type}?${queryString}`;
+  };
+
+  const getFilenameFromHeader = (headers, fallbackName) => {
+    const contentDisposition = headers.get("content-disposition");
+    if (!contentDisposition) return fallbackName;
+    const match = contentDisposition.match(/filename="?([^"]+)"?/i);
+    return match ? match[1] : fallbackName;
+  };
+
+  const downloadCsv = async (url, fallbackName) => {
+    const res = await authFetch(url, { headers: { Accept: "text/csv" } });
+    if (!res.ok) throw new Error("Erreur export CSV");
+    const blob = await res.blob();
+    const filename = getFilenameFromHeader(res.headers, fallbackName);
+    const objectUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(objectUrl);
+  };
+
+  const handleExportCsv = async () => {
+    if (!year) return;
+    setIsExporting(true);
+    setNotification(null);
+    try {
+      const ejUrl = getExportUrl("ej");
+      const missionUrl = getExportUrl("mission");
+      await Promise.all([
+        downloadCsv(ejUrl, `export_ej_${year}.csv`),
+        downloadCsv(missionUrl, `export_missions_${year}.csv`),
+      ]);
+      setNotification("Export CSV terminé.");
+    } catch (err) {
+      console.error(err);
+      setNotification("Erreur lors de l'export CSV.");
+    } finally {
+      setIsExporting(false);
     }
   };
   
@@ -421,7 +474,65 @@ export default function AnalyseDetailPage() {
         <div>
           <DateRangePicker year={year} onChange={handleYearChange} />
         </div>
-        <div>
+        <div className="flex flex-col sm:flex-row items-center gap-4">
+          <button
+            onClick={handleExportCsv}
+            disabled={isExporting}
+            className={`
+              group relative flex items-center justify-center gap-2 px-6 py-2.5
+              text-sm font-semibold tracking-wide text-white
+              rounded-full shadow-md transition-all duration-300 ease-in-out
+              focus:outline-none focus:ring-4 focus:ring-sky-200
+              ${
+                isExporting
+                  ? "bg-gray-400 cursor-not-allowed opacity-80"
+                  : "bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:scale-95"
+              }
+            `}
+          >
+            {isExporting ? (
+              <>
+                <svg
+                  className="w-5 h-5 animate-spin text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                <span>Export...</span>
+              </>
+            ) : (
+              <>
+                <svg
+                  className="w-5 h-5 transition-transform group-hover:-translate-y-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M8 12l4 4m0 0l4-4m-4 4V4"
+                  />
+                </svg>
+                <span>Exporter CSV</span>
+              </>
+            )}
+          </button>
           <CategorizeButton
             onCategorize={handleCategorize}
             loading={isCategorizing}

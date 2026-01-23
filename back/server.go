@@ -75,6 +75,8 @@ func main() {
 				analysis.GET("/:year", fetchanalyse.FetchAnalyse)
 				analysis.GET("/:year/detail", fetchanalyse.FetchAnalyseDetailled)
 				analysis.GET("/:year/detail/:category", fetchanalyse.FetchFilteredDetailledCategory)
+				analysis.GET("/:year/detail/export/ej", fetchanalyse.ExportEjCSV)
+				analysis.GET("/:year/detail/export/mission", fetchanalyse.ExportMissionCSV)
 				analysis.PUT("/:year/detail/:category/uncategorize", categories.UncategorizeOperation)
 				analysis.PUT("/:year/detail/:category/recategorize/:newCategory", categories.RecategorizeOperation)
 			}
