@@ -62,13 +62,13 @@ deploy_on_kubernetes:
     - $KUBECTL create secret docker-registry gitlab-auth --docker-server=$CI_REGISTRY --docker-username=$CI_REGISTRY_USER --docker-password=$CI_TOKEN --namespace=$K8S_NAMESPACE
     - $KUBECTL delete --ignore-not-found=true -f k8s/ 
 
-    # --- WIPE SECTION ---
-    # On supprime tout, et on force la suppression du PVC pour vider le volume
-    - $KUBECTL delete --ignore-not-found=true -f k8s/ 
-    - $KUBECTL delete --ignore-not-found=true pvc --all --namespace=$K8S_NAMESPACE
-    # Optionnel : attendre quelques secondes pour que le provisionneur libère le volume
-    - sleep 5
-    # --------------------
+    # --- WIPE DB ---
+    # - $KUBECTL delete --ignore-not-found=true deployments --all --namespace=$K8S_NAMESPACE
+    # - $KUBECTL delete --ignore-not-found=true pvc --all --namespace=$K8S_NAMESPACE --wait=false
+    # - |
+    #   for pvc in $($KUBECTL get pvc -n $K8S_NAMESPACE -o name); do
+    #     $KUBECTL patch $pvc -n $K8S_NAMESPACE -p '{"metadata":{"finalizers":null}}' --type=merge
+    #   done
 
     - export APP_DB_NAME="app-postgres"
     - export DOCKER_IMAGE_TAG_HARBOR="${FULL_IMAGE_POSTGRES}"
