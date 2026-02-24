@@ -676,6 +676,7 @@ export default function AnalyseDetailPage() {
             onRefresh={handleRefresh}
             // Callbacks
             onDeleteOperation={handleDelete}
+            selectedCrbs={selectedBes}
           />
         </div>
       </div>

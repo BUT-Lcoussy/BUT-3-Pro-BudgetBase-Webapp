@@ -181,6 +181,7 @@ export default function AnalysisTable({
   loadingOps,
   onRefresh,
   onDeleteOperation,
+  selectedCrbs = [],
 }) {
   const { year } = useParams();
   const [selectedOps, setSelectedOps] = useState(new Set());
@@ -317,10 +318,10 @@ export default function AnalysisTable({
                   <thead className="bg-slate-50 z-20 shadow-sm border-b border-slate-100">
                       <tr>
                           <th className="py-4 px-6 text-xs font-bold text-slate-500 uppercase tracking-wider w-[33%]">
-                              Détails Opérations / Catégories
+                              Catégories
                           </th>
                           <th className="py-4 px-6 text-center text-xs font-bold text-slate-500 uppercase tracking-wider w-[33%]">
-                              Nombre d'opérations / Informations
+                              Nombre d'opérations
                           </th>
                           <th className="py-4 px-6 text-right text-xs font-bold text-slate-500 uppercase tracking-wider w-[33%]">
                               Montant (AE)
@@ -376,6 +377,7 @@ export default function AnalysisTable({
                                                   loading={loadingOps}
                                                   selectedOps={selectedOps}
                                                   onOpClick={handleOpClick}
+                                                  selectedCrbs={selectedCrbs}
                                               />
                                           </td>
                                       </tr>
@@ -450,17 +452,26 @@ function ToCategorizeBlock({ data, expanded, onToggle, operations, loading, sele
     );
 }
 
-function OperationsSubTable({ operations, loading, selectedOps, onOpClick }) {
+function OperationsSubTable({ operations, loading, selectedOps, onOpClick, selectedCrbs }) {
     if (loading) return <div className="py-12 text-center text-slate-400 flex items-center justify-center gap-2"><div className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div><span className="text-xs font-bold uppercase">Chargement...</span></div>;
     if (operations.length === 0) return <div className="py-6 text-center text-slate-400 italic text-sm">Aucune opération.</div>;
 
     return (
         <table className="w-full table-fixed bg-slate-50/30">
-            <thead className="invisible h-0">
+            <thead className="bg-slate-50 z-20 shadow-sm border-b border-slate-100">
                 <tr>
-                    <th className="w-[33%]"></th>
-                    <th className="w-[33%]"></th>
-                    <th className="w-[33%]"></th>
+                    <th className="py-4 px-6 text-xs font-bold text-slate-500 uppercase tracking-wider w-[30%]">
+                        Détails Opérations
+                    </th>
+                    <th className="py-4 px-6 text-center text-xs font-bold text-slate-500 uppercase tracking-wider w-[25%]">
+                        Informations
+                    </th>
+                    <th className="py-4 px-6 text-right text-xs font-bold text-slate-500 uppercase tracking-wider w-[25%]">
+                        Répartition Entités
+                    </th>
+                    <th className="py-4 px-6 text-right text-xs font-bold text-slate-500 uppercase tracking-wider w-[20%]">
+                        Montant (AE)
+                    </th>
                 </tr>
             </thead>
             <tbody>
@@ -468,6 +479,16 @@ function OperationsSubTable({ operations, loading, selectedOps, onOpClick }) {
                     const isEj = op.type === "ej";
                     const isSelected = selectedOps.has(op.id);
                     
+                    const hasFilter = selectedCrbs && selectedCrbs.length > 0;
+                    const opBesAssociated = op.budget_entity || [];
+                    const filteredAmount = hasFilter
+                        ? opBesAssociated
+                            .filter(d => selectedCrbs.includes(d.be_id))
+                            .reduce((sum, d) => sum + (Number(d.ae) || 0), 0)
+                        : op.ae;
+                    const besNotSelected = opBesAssociated.filter(d => !selectedCrbs.includes(d.be_id));
+                    const besSelected = opBesAssociated.filter(d => selectedCrbs.includes(d.be_id));
+
                     return (
                         <tr 
                             key={op.id} 
@@ -534,12 +555,57 @@ function OperationsSubTable({ operations, loading, selectedOps, onOpClick }) {
                                 </div>
                             </td>
 
-                            {/* COL 3: Montant (Bouton supprimé) */}
+                            {/* COL 3: Liste entités */}
+                            <td className="py-4 px-4 text-right align-top">
+                                <div className="flex flex-col items-end gap-1.5">
+                                    <div className="flex flex-wrap justify-end gap-1.5 max-w-[280px]">
+                                        {besSelected.map((be, idx) => (
+                                            <div 
+                                                key={idx} 
+                                                className="inline-flex items-center rounded-md bg-white px-2 py-1 text-[10px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200 shadow-sm hover:bg-slate-50 transition-colors"
+                                            >
+                                                <span className="font-bold text-indigo-500 mr-1">{be.be_id}</span>
+                                                <span className="font-bold text-emerald-600 border-l border-slate-200 ml-1 pl-1">
+                                                    {formatCurrency(be.ae)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                        {besNotSelected.map((be, idx) => (
+                                            <div 
+                                                key={idx} 
+                                                className="inline-flex items-center rounded-md bg-white px-2 py-1 text-[10px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200 shadow-sm hover:bg-slate-50 transition-colors"
+                                            >
+                                                <span className="font-bold text-slate-400 mr-1">{be.be_id}</span>
+                                                <span className="font-bold text-slate-400 border-l border-slate-200 ml-1 pl-1">
+                                                    {formatCurrency(be.ae)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </td>
+
+                            {/* COL 4: Montant */}
                             <td className="py-4 px-6 text-right align-top">
-                                <div className="pt-2">
-                                    <span className={`font-mono font-bold text-sm whitespace-nowrap ${op.ae < 0 ? "text-rose-600" : "text-emerald-600"}`}>
-                                        {formatCurrency(op.ae)}
-                                    </span>
+                                <div className="pt-1 flex flex-col items-end gap-0.5">
+                                    <div className={`flex items-center gap-2 whitespace-nowrap ${hasFilter ? "border-t border-slate-100 pt-1" : ""}`}>
+                                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">
+                                            Total —
+                                        </span>
+                                        <span className={`font-mono font-bold text-sm ${op.ae < 0 ? "text-rose-600" : "text-emerald-600"}`}>
+                                            {formatCurrency(op.ae)}
+                                        </span>
+                                    </div>
+                                    {hasFilter && (
+                                        <div className="flex items-center gap-2 whitespace-nowrap">
+                                            <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-tight">
+                                                Filtre par entités —
+                                            </span>
+                                            <span className={`font-mono font-bold text-sm ${filteredAmount < 0 ? "text-rose-600" : "text-emerald-600"}`}>
+                                                {formatCurrency(filteredAmount)}
+                                            </span>
+                                        </div>
+                                    )}
                                 </div>
                             </td>
                         </tr>
