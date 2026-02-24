@@ -1,25 +1,121 @@
-Deploy:
-  stage: deploy
+stages: 
+  - build_buildah_k8s
+  - deploy_k8s
+  # - deploy_clever_cloud
 
+variables: 
+  CI_REGISTRY: forge-registry.iut-larochelle.fr
+  CI_PROJECT: ns-ptut-2526-n
+  DOCKER_IMAGE_TAG_WEBAPP: webapp:$CI_COMMIT_SHORT_SHA
+  FULL_IMAGE_WEBAPP: $CI_REGISTRY/$CI_PROJECT/$DOCKER_IMAGE_TAG_WEBAPP
+  FULL_IMAGE_LATEST_WEBAPP: $CI_REGISTRY/$CI_PROJECT/webapp:latest
+  FULL_IMAGE_POSTGRES: postgres:latest
+  DB_DATABASE: ptut-2526
+  DB_USER: admin
+  DB_PASSWORD: admin
+  KUBE_CONTEXT: labs-iut-info/labsagent:labsagentiut # Set K8s labs context of GitLab Agent
+  KUBECTL: "kubectl --insecure-skip-tls-verify" # skip-tls is related to a port issue (ask JMa for details)
+  K8S_NAMESPACE: ns-ptut-2526-n
+  DEFAULT_ADMIN_EMAIL: default@gmail.com
+  DEFAULT_ADMIN_USERNAME: admin
+
+.kube-context:
+  before_script:
+  - if [ -n "$KUBE_CONTEXT" ]; then kubectl config use-context "$KUBE_CONTEXT"; fi
+
+.buildah_k8s_template:
+  stage: build_buildah_k8s
+  image: quay.io/containers/buildah:latest
   variables:
-    GIT_STRATEGY: clone
-    GIT_DEPTH: 0
+    STORAGE_DRIVER: vfs
+    BUILDAH_FORMAT: docker
+    BUILDAH_ISOLATION: chroot
+  tags: [k8s]
+  rules:
+    - if: '$CI_PROJECT_NAMESPACE == "labs-iut-info/etudiants/but3dia/budgetbase"
+        && ($CI_COMMIT_BRANCH == "main")'
 
-  image:
-    name: clevercloud/clever-tools:latest
-    entrypoint: ["/bin/sh", "-c"]
-
-  tags:
-    - docker
+build_buildah_k8s_webapp:
+  extends: .buildah_k8s_template
   script:
-    - clever login --token ${CLEVER_TOKEN} --secret ${CLEVER_SECRET}
-    - clever link -o ${ORGANISATION_ID} ${APP_ID}
-    - clever env set APP_ENV "prod"
-    - clever env set CC_DOCKER_BUILDX "true"
-    - clever env set CC_DOCKER_EXPOSED_HTTP_PORT "8080"
-    - clever env set DOCKER_BUILDKIT "1"
-    - clever env set GIN_MODE "release"
-    - clever deploy -f
+    - echo "🛠️  Build de l'image $FULL_IMAGE_WEBAPP"
+    - buildah bud -t "$DOCKER_IMAGE_TAG_WEBAPP" -f Dockerfile .
+    - echo "📤 Push de l'image"
+    - buildah login $CI_REGISTRY --username $CI_REGISTRY_USER --password $CI_TOKEN
+    - buildah push --format docker --tls-verify=false $DOCKER_IMAGE_TAG_WEBAPP $FULL_IMAGE_WEBAPP
+    - buildah push --format docker --tls-verify=false $DOCKER_IMAGE_TAG_WEBAPP $FULL_IMAGE_LATEST_WEBAPP
 
-  only:
-    - main
+deploy_on_kubernetes:
+  stage: deploy_k8s
+  extends: [.kube-context]
+  tags : 
+    - k8s
+  environment:
+    name: production
+    url: https://ns-ptut-2526-n-webapp.labs.iut-larochelle.fr
+  image: 
+    name: forge-registry.iut-larochelle.fr/kubectl/kubectl-envsubst:1.34.1
+    entrypoint: [""]
+  script:
+    - if ! $KUBECTL get ns | grep $K8S_NAMESPACE ; then $KUBECTL create namespace $K8S_NAMESPACE ; fi
+    - $KUBECTL delete --ignore-not-found=true secret gitlab-auth --namespace=$K8S_NAMESPACE
+    - $KUBECTL create secret docker-registry gitlab-auth --docker-server=$CI_REGISTRY --docker-username=$CI_REGISTRY_USER --docker-password=$CI_TOKEN --namespace=$K8S_NAMESPACE
+    - $KUBECTL delete --ignore-not-found=true -f k8s/ 
+
+    # --- WIPE DB ---
+    # - $KUBECTL delete --ignore-not-found=true deployments --all --namespace=$K8S_NAMESPACE
+    # - $KUBECTL delete --ignore-not-found=true pvc --all --namespace=$K8S_NAMESPACE --wait=false
+    # - |
+    #   for pvc in $($KUBECTL get pvc -n $K8S_NAMESPACE -o name); do
+    #     $KUBECTL patch $pvc -n $K8S_NAMESPACE -p '{"metadata":{"finalizers":null}}' --type=merge
+    #   done
+
+    - export APP_DB_NAME="app-postgres"
+    - export DOCKER_IMAGE_TAG_HARBOR="${FULL_IMAGE_POSTGRES}"
+
+    - cat k8s/pvc-postgres.yml | envsubst | $KUBECTL apply -f -
+    - cat k8s/dep-postgres.yml | envsubst | $KUBECTL apply -f -
+    - cat k8s/svc-postgres.yml | envsubst | $KUBECTL apply -f -     
+    
+    - export APP_NAME="webapp"
+    - export DOCKER_IMAGE_TAG_HARBOR="${FULL_IMAGE_WEBAPP}"
+    - export CONTAINER_PORT="8080"
+    - export POSTGRESQL_ADDON_URI="postgres://${DB_USER}:${DB_PASSWORD}@${APP_DB_NAME}-svc:5432/${DB_DATABASE}"
+    - export LINKER_DOMAIN_PORT="linker-svc.${K8S_NAMESPACE}.svc.cluster.local:50051"
+    - export DEFAULT_ADMIN_USERNAME=$DEFAULT_ADMIN_USERNAME
+    - export DEFAULT_ADMIN_EMAIL=$DEFAULT_ADMIN_EMAIL
+
+    - cat k8s/dep-webapp.yml | envsubst | $KUBECTL apply -f -
+    - cat k8s/svc-webapp.yml | envsubst | $KUBECTL apply -f -     
+    - cat k8s/ing-webapp.yml | envsubst | $KUBECTL apply -f -
+
+    - $KUBECTL apply -f k8s/dozzle
+  rules:
+    - if: '$CI_PROJECT_NAMESPACE == "labs-iut-info/etudiants/but3dia/budgetbase"
+        && ($CI_COMMIT_BRANCH == "main")'
+
+# deploy_on_clever-cloud:
+#   stage: deploy_clever_cloud
+
+#   variables:
+#     GIT_STRATEGY: clone
+#     GIT_DEPTH: 0
+
+#   image:
+#     name: clevercloud/clever-tools:latest
+#     entrypoint: ["/bin/sh", "-c"]
+
+#   tags:
+#     - docker
+#   script:
+#     - clever login --token ${CLEVER_TOKEN} --secret ${CLEVER_SECRET}
+#     - clever link -o ${ORGANISATION_ID} ${APP_ID}
+#     - clever env set APP_ENV "prod"
+#     - clever env set CC_DOCKER_BUILDX "true"
+#     - clever env set CC_DOCKER_EXPOSED_HTTP_PORT "8080"
+#     - clever env set DOCKER_BUILDKIT "1"
+#     - clever env set GIN_MODE "release"
+#     - clever deploy -f
+
+#   only:
+#     - main

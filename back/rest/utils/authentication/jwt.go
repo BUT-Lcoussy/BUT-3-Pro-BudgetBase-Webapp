@@ -18,12 +18,11 @@ type Claims struct {
 }
 
 func GenerateToken(username, role, email string) (string, error) {
-	// Si la clé n'est pas set, on met une valeur par défaut pour le dev
 	if len(jwtKey) == 0 {
-		jwtKey = []byte("secret_par_defaut_tres_dangereux")
+		jwtKey = []byte("secret")
 	}
 
-	expirationTime := time.Now().Add(24 * time.Hour) // Expire dans 24h
+	expirationTime := time.Now().Add(24 * time.Hour)
 
 	claims := &Claims{
 		Username: username,
@@ -50,7 +49,7 @@ func ValidateToken(tokenString string) (*Claims, error) {
 	}
 
 	if !token.Valid {
-		return nil, fmt.Errorf("token invalide")
+		return nil, fmt.Errorf("invalid token")
 	}
 
 	return claims, nil

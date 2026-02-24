@@ -78,7 +78,6 @@ CREATE TABLE IF NOT EXISTS users (
 -- Table EJ
 -- =======================
 CREATE TABLE IF NOT EXISTS ej (
-    -- id BIGSERIAL PRIMARY KEY,
     numero_ej TEXT PRIMARY KEY,
     date_creation TEXT,
     etat TEXT,

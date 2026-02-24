@@ -1,4 +1,3 @@
-// module forge.iut-larochelle.fr/lcoussy/gqlgen
 module workbench/budgetBase
 
 go 1.25

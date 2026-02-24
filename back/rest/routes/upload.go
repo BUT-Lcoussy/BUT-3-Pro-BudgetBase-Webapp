@@ -16,17 +16,20 @@ import (
 func Upload(c *gin.Context) {
 	missionBuf, err := buffer.ReadUploadedCSV(c, "mission")
 	if err != nil {
+		log.Println("❌ upload error:", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "read missions uploaded failed"})
 		return
 	}
 	ejBuf, err := buffer.ReadUploadedCSV(c, "ej")
 	if err != nil {
+		log.Println("❌ upload error:", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "read ejs uploaded failed"})
 		return
 	}
 
 	processedData, err := buffer.ExtractAndProcessedData(missionBuf, ejBuf)
 	if err != nil {
+		log.Println("❌ upload error:", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "extract and data processing failed"})
 		return
 	}

@@ -44,7 +44,11 @@ export const AuthProvider = ({ children }) => {
     const headers = {
       ...options.headers,
       "Authorization": `Bearer ${currentToken}`,
-      "Content-Type": "application/json",
+      "Content-Type": `application/json` 
+    };
+
+    if (headers["noContent-Type"]) {
+      delete headers["Content-Type"];
     };
 
     // AJOUT DE cache: 'no-store' ICI

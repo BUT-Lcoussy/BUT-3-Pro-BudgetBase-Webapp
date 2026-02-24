@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"log"
 	"os"
 
@@ -14,9 +16,25 @@ import (
 	"workbench/budgetBase/rest/utils/static"
 
 	"github.com/gin-gonic/gin"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 const defaultPort = "8080"
+
+func testgRPC() error {
+	link_domain_port := os.Getenv("LINKER_DOMAIN_PORT")
+	if link_domain_port == "" {
+		log.Fatal("LINKER_DOMAIN_PORT not set")
+	}
+
+	conn, err := grpc.NewClient(link_domain_port, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		return fmt.Errorf("❌ cannot connect to grpc: %s", err)
+	}
+	defer conn.Close()
+	return nil
+}
 
 func main() {
 	port := os.Getenv("PORT")
@@ -28,6 +46,10 @@ func main() {
 	connect.InitDBPool()
 
 	newHub := hub.NewCrudHub()
+
+	if err := testgRPC(); err != nil {
+		log.Fatal("can't connect to rpc service", err)
+	}
 
 	r := gin.Default()
 
@@ -85,6 +107,9 @@ func main() {
 
 	env := os.Getenv("APP_ENV")
 	if env == "prod" {
+		if err := newHub.Users.CreateDefaultAdmin(context.Background(), connect.GetPool()); err != nil {
+			log.Printf("⚠️ Admin init: %v", err)
+		}
 		static.SetupStatic(r)
 	}
 

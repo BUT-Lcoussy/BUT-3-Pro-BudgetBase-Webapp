@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${APP_NAME}-dep
+  namespace: ns-ptut-2526-n
+  labels:
+    app: but3-ptut-2526-n-${APP_NAME}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      component: but3-ptut-2526-n-${APP_NAME}
+  template:
+    metadata:
+      labels:
+        component: but3-ptut-2526-n-${APP_NAME}
+    spec:
+      containers:
+        - name: ${APP_NAME}-ptut
+          image: ${DOCKER_IMAGE_TAG_HARBOR}
+          ports:
+            - containerPort: ${CONTAINER_PORT}
+          env:
+            - name: APP_ENV
+              value: "prod"
+            - name: GIN_MODE
+              value: "release"
+            - name: POSTGRESQL_ADDON_URI
+              value: "${POSTGRESQL_ADDON_URI}"
+            - name: LINKER_DOMAIN_PORT
+              value: "${LINKER_DOMAIN_PORT}"
+            - name: DEFAULT_ADMIN_USERNAME
+              value: "${DEFAULT_ADMIN_USERNAME}"
+            - name: DEFAULT_ADMIN_EMAIL
+              value: "${DEFAULT_ADMIN_EMAIL}"
+            - name: DEFAULT_ADMIN_PASSWORD
+              value: "${DEFAULT_ADMIN_PASSWORD}"
+      imagePullSecrets:
+        - name: gitlab-auth
