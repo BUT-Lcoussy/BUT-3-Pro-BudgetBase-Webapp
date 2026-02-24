@@ -30,7 +30,7 @@ func testgRPC() error {
 
 	conn, err := grpc.NewClient(link_domain_port, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
-		return fmt.Errorf("❌ cannot connect to grpc:", err)
+		return fmt.Errorf("❌ cannot connect to grpc: %s", err)
 	}
 	defer conn.Close()
 	return nil

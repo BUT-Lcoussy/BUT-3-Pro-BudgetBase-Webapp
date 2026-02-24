@@ -16,6 +16,8 @@ variables:
   KUBE_CONTEXT: labs-iut-info/labsagent:labsagentiut # Set K8s labs context of GitLab Agent
   KUBECTL: "kubectl --insecure-skip-tls-verify" # skip-tls is related to a port issue (ask JMa for details)
   K8S_NAMESPACE: ns-ptut-2526-n
+  DEFAULT_ADMIN_EMAIL: default@gmail.com
+  DEFAULT_ADMIN_USERNAME: admin
 
 .kube-context:
   before_script:
@@ -60,6 +62,14 @@ deploy_on_kubernetes:
     - $KUBECTL create secret docker-registry gitlab-auth --docker-server=$CI_REGISTRY --docker-username=$CI_REGISTRY_USER --docker-password=$CI_TOKEN --namespace=$K8S_NAMESPACE
     - $KUBECTL delete --ignore-not-found=true -f k8s/ 
 
+    # --- WIPE SECTION ---
+    # On supprime tout, et on force la suppression du PVC pour vider le volume
+    - $KUBECTL delete --ignore-not-found=true -f k8s/ 
+    - $KUBECTL delete --ignore-not-found=true pvc --all --namespace=$K8S_NAMESPACE
+    # Optionnel : attendre quelques secondes pour que le provisionneur libère le volume
+    - sleep 5
+    # --------------------
+
     - export APP_DB_NAME="app-postgres"
     - export DOCKER_IMAGE_TAG_HARBOR="${FULL_IMAGE_POSTGRES}"
 
@@ -74,7 +84,6 @@ deploy_on_kubernetes:
     - export LINKER_DOMAIN_PORT="linker-svc.${K8S_NAMESPACE}.svc.cluster.local:50051"
     - export DEFAULT_ADMIN_USERNAME=$DEFAULT_ADMIN_USERNAME
     - export DEFAULT_ADMIN_EMAIL=$DEFAULT_ADMIN_EMAIL
-    - export DEFAULT_ADMIN_PASSWORD=$DEFAULT_ADMIN_PASSWORD
 
     - cat k8s/dep-webapp.yml | envsubst | $KUBECTL apply -f -
     - cat k8s/svc-webapp.yml | envsubst | $KUBECTL apply -f -     
