@@ -9,7 +9,6 @@ import (
 	"github.com/joho/godotenv"
 )
 
-// SeedDB establishes a single connection to run schema + seed
 func SetDB() {
 	env := os.Getenv("APP_ENV")
 	if env == "dev" {
@@ -24,14 +23,12 @@ func SetDB() {
 		log.Fatal("POSTGRESQL_ADDON_URI not set")
 	}
 
-	// Connexion unique pour exécuter le schema
 	conn, err := pgx.Connect(context.Background(), pgURI)
 	if err != nil {
 		log.Fatalf("Unable to connect to database: %v", err)
 	}
 	defer conn.Close(context.Background())
 
-	// Lecture et exécution du schema.sql
 	schemaPath := "rest/connect/data/schema.sql"
 	if env == "prod" {
 		schemaPath = "data/schema.sql"

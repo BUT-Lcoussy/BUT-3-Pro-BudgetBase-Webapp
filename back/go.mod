@@ -1,4 +1,3 @@
-// module forge.iut-larochelle.fr/lcoussy/gqlgen
 module workbench/budgetBase
 
 go 1.25
@@ -16,6 +15,7 @@ require (
 )
 
 require (
+	github.com/atc0005/go-teams-notify/v2 v2.14.0 // indirect
 	github.com/bytedance/sonic v1.13.2 // indirect
 	github.com/bytedance/sonic/loader v0.2.4 // indirect
 	github.com/cloudwego/base64x v0.1.5 // indirect

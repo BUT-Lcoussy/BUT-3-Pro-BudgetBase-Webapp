@@ -46,12 +46,12 @@ func ExtractAndProcessedData(missionBuf, ejBuf []byte) (*ProcessedData, error) {
 
 	err = processedStruct.processMission(missionBuf, entityMap)
 	if err != nil {
-		return nil, fmt.Errorf("erreur processMission: %w", err)
+		return nil, fmt.Errorf("error processMission: %w", err)
 	}
 
 	err = processedStruct.processEj(ejBuf, entityMap)
 	if err != nil {
-		return nil, fmt.Errorf("erreur processEj: %w", err)
+		return nil, fmt.Errorf("error processEj: %w", err)
 	}
 
 	processedStruct.processBudgetEntity(entityMap)
@@ -86,7 +86,7 @@ func (p *ProcessedData) processBudgetEntity(entityMap map[string]budgetEntity) {
 
 func (p *ProcessedData) processMission(buf []byte, entityMap map[string]budgetEntity) error {
 	if len(buf) == 0 {
-		return fmt.Errorf("erreur buf len")
+		return fmt.Errorf("error buf len")
 	}
 
 	r := csv.NewReader(bytes.NewReader(buf))
@@ -151,7 +151,6 @@ func (p *ProcessedData) processMission(buf []byte, entityMap map[string]budgetEn
 	return nil
 }
 
-// processEj lit le CSV, cherche la colonne "entites_bud" (ou similaire) qui contient potentiellement plusieurs entités
 func (p *ProcessedData) processEj(buf []byte, entityMap map[string]budgetEntity) error {
 	if len(buf) == 0 {
 		return nil
@@ -238,7 +237,7 @@ func EnsureEnumValues(ctx context.Context, crbs, sos, subSos []string) error {
 			if _, exists := seen[val]; !exists {
 				query := fmt.Sprintf("ALTER TYPE budgetbase.%s ADD VALUE IF NOT EXISTS '%s'", typeName, strings.ReplaceAll(val, "'", "''"))
 				if _, err := pool.Exec(ctx, query); err != nil {
-					log.Printf("Échec ALTER TYPE pour %s : %v", val, err)
+					log.Printf("Failed ALTER TYPE for %s : %v", val, err)
 				}
 				seen[val] = struct{}{}
 			}

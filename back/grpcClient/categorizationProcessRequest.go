@@ -110,15 +110,7 @@ func protocAnalyseToDb(pbAnalysis *pb.Analysis) (*models.Analysis, []OpIdsByCate
 		if c == nil {
 			continue
 		}
-		// operationNb := int64(0)
-		// totalAE := float64(0)
-
-		// if n, err := strconv.ParseInt(c.OperationNb, 10, 64); err == nil {
-		// 	operationNb = n
-		// }
-		// if ae, err := strconv.ParseFloat(c.TotalAe, 64); err == nil {
-		// 	totalAE = ae
-		// }
+		
 		category := models.AnalysisCategory{
 			ID:          c.Id,
 			Year:        pbAnalysis.Year,

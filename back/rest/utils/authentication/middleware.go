@@ -12,13 +12,13 @@ func AuthMiddleware() gin.HandlerFunc {
 		if len(tokenString) > 7 && tokenString[:7] == "Bearer " {
 			tokenString = tokenString[7:]
 		} else {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Token missing"})
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "missing Token"})
 			return
 		}
 
 		claims, err := ValidateToken(tokenString)
 		if err != nil {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Token invalid"})
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "invalid Token"})
 			return
 		}
 
@@ -32,7 +32,7 @@ func AdminOnly() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		role, exists := c.Get("role")
 		if !exists || role != "admin" {
-			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Access admin only"})
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "admin access only"})
 			return
 		}
 		c.Next()
