@@ -15,13 +15,27 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+type EjExport struct {
+	models.Ej
+	EntitesBud          string `db:"entites_bud"`
+	EntitesBudSsMontant string `db:"entites_bud_ss_montant"`
+	Categorie           string `db:"categorie"`
+}
+
+type MissionExport struct {
+	models.Mission
+	EntitesBud          string `db:"entites_bud"`
+	EntitesBudSsMontant string `db:"entites_bud_ss_montant"`
+	Categorie           string `db:"categorie"`
+}
+
 func ExportEjCSV(c *gin.Context) {
 	year := c.Param("year")
 	bes := decodeBeParams(c.QueryArray("be"))
 
 	ejRows, err := listEjForExport(c, year, bes)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Errorf("export ej failed: %w", err)})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Erreur export EJ", "details": err.Error()})
 		return
 	}
 
@@ -35,7 +49,7 @@ func ExportMissionCSV(c *gin.Context) {
 
 	missionRows, err := listMissionForExport(c, year, bes)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Errorf("export mission failed: %w", err)})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Erreur export Mission", "details": err.Error()})
 		return
 	}
 
@@ -56,179 +70,156 @@ func decodeBeParams(bes []string) []string {
 	return decoded
 }
 
-func listEjForExport(c *gin.Context, year string, bes []string) ([]models.Ej, error) {
+func listEjForExport(c *gin.Context, year string, bes []string) ([]EjExport, error) {
 	pool := connect.GetPool()
 	ctx := c.Request.Context()
 
-	var (
-		query string
-		rows  pgx.Rows
-		err   error
-	)
+	query := `
+		SELECT 
+			ej.numero_ej, ej.date_creation, ej.etat, ej.fournisseur, ej.libelle, 
+			ej.liste_de_dates, ej.marche, ej.invest, 
+			NULLIF(REPLACE(ej.ae, ',', '.'), '')::double precision as ae, 
+			ej.cp, ej.reste_a_payer, ej.ej_ht, ej.ej_ttc, ej.sf_ht, ej.sf_ttc, 
+			ej.fact_ht, ej.fact_ttc, ej.imputations_comptables, ej.operations, 
+			ej.ope_date_fin_paie, ej.codes_nacres, ej.code_analytique,
+			COALESCE(STRING_AGG(DISTINCT ac.category::TEXT, ', '), 'Non catégorisé') as categorie,
+			COALESCE(STRING_AGG(be.crb || '/' || be.so || '/' || be.sub_so || ' (AE:' || opbe.ae || ')', ', '), '') as entites_bud,
+			COALESCE(STRING_AGG(be.crb || '/' || be.so || '/' || be.sub_so, ', '), '') as entites_bud_ss_montant
+		FROM budgetbase.ej ej
+		JOIN budgetbase.operation op ON op.ej_id = ej.numero_ej
+		LEFT JOIN budgetbase.op_budget_entity opbe ON opbe.op_id = op.id
+		LEFT JOIN budgetbase.budget_entity be ON be.id = opbe.be_id
+		LEFT JOIN budgetbase.op_analysis_category opac ON opac.op_id = op.id
+		LEFT JOIN budgetbase.analysis_category ac ON ac.id = opac.ac_id
+		WHERE op.year = $1
+	`
 
 	if len(bes) > 0 {
-		query = `
-			SELECT DISTINCT ej.*
-			FROM budgetbase.ej ej
-			JOIN budgetbase.operation op ON op.ej_id = ej.numero_ej
-			JOIN budgetbase.op_budget_entity opbe ON opbe.op_id = op.id
-			WHERE op.year = $1 AND opbe.be_id = ANY($2)
-		`
+		query += ` AND opbe.be_id = ANY($2) `
+	}
+	query += ` GROUP BY ej.numero_ej, ej.date_creation, ej.etat, ej.fournisseur, ej.libelle, ej.liste_de_dates, ej.marche, ej.invest, ej.ae, ej.cp, ej.reste_a_payer, ej.ej_ht, ej.ej_ttc, ej.sf_ht, ej.sf_ttc, ej.fact_ht, ej.fact_ttc, ej.imputations_comptables, ej.operations, ej.ope_date_fin_paie, ej.codes_nacres, ej.code_analytique`
+
+	var rows pgx.Rows
+	var err error
+	if len(bes) > 0 {
 		rows, err = pool.Query(ctx, query, year, bes)
 	} else {
-		query = `
-			SELECT ej.*
-			FROM budgetbase.ej ej
-			JOIN budgetbase.operation op ON op.ej_id = ej.numero_ej
-			WHERE op.year = $1
-		`
 		rows, err = pool.Query(ctx, query, year)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("query ej export: %w", err)
+		return nil, err
 	}
 	defer rows.Close()
 
-	ejRows, err := pgx.CollectRows(rows, pgx.RowToStructByName[models.Ej])
-	if err != nil {
-		return nil, fmt.Errorf("collect ej export rows: %w", err)
-	}
-	return ejRows, nil
+	return pgx.CollectRows(rows, pgx.RowToStructByName[EjExport])
 }
 
-func listMissionForExport(c *gin.Context, year string, bes []string) ([]models.Mission, error) {
+func listMissionForExport(c *gin.Context, year string, bes []string) ([]MissionExport, error) {
 	pool := connect.GetPool()
 	ctx := c.Request.Context()
 
-	var (
-		query string
-		rows  pgx.Rows
-		err   error
-	)
+	query := `
+		SELECT 
+			m.exercice, m.mission, m.libelle, m.motif, m.liste_de_dates, 
+			m.missionnaire, 
+			NULLIF(REPLACE(m.montant, ',', '.'), '')::double precision as montant, 
+			m.date_debut, m.date_fin, m.operation, m.date_fin_paie,
+			COALESCE(STRING_AGG(DISTINCT ac.category::TEXT, ', '), 'Non catégorisé') as categorie,
+			COALESCE(STRING_AGG(be.crb || '/' || be.so || '/' || be.sub_so || ' (AE:' || opbe.ae || ')', ', '), '') as entites_bud,
+			COALESCE(STRING_AGG(be.crb || '/' || be.so || '/' || be.sub_so, ', '), '') as entites_bud_ss_montant
+		FROM budgetbase.mission m
+		JOIN budgetbase.operation op ON op.mission_id = m.mission
+		LEFT JOIN budgetbase.op_budget_entity opbe ON opbe.op_id = op.id
+		LEFT JOIN budgetbase.budget_entity be ON be.id = opbe.be_id
+		LEFT JOIN budgetbase.op_analysis_category opac ON opac.op_id = op.id
+		LEFT JOIN budgetbase.analysis_category ac ON ac.id = opac.ac_id
+		WHERE op.year = $1
+	`
 
 	if len(bes) > 0 {
-		query = `
-			SELECT DISTINCT m.*
-			FROM budgetbase.mission m
-			JOIN budgetbase.operation op ON op.mission_id = m.mission
-			JOIN budgetbase.op_budget_entity opbe ON opbe.op_id = op.id
-			WHERE op.year = $1 AND opbe.be_id = ANY($2)
-		`
+		query += ` AND opbe.be_id = ANY($2) `
+	}
+	query += ` GROUP BY m.exercice, m.mission, m.libelle, m.motif, m.liste_de_dates, m.missionnaire, m.montant, m.date_debut, m.date_fin, m.operation, m.date_fin_paie`
+
+	var rows pgx.Rows
+	var err error
+	if len(bes) > 0 {
 		rows, err = pool.Query(ctx, query, year, bes)
 	} else {
-		query = `
-			SELECT m.*
-			FROM budgetbase.mission m
-			JOIN budgetbase.operation op ON op.mission_id = m.mission
-			WHERE op.year = $1
-		`
 		rows, err = pool.Query(ctx, query, year)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("query mission export: %w", err)
+		return nil, err
 	}
 	defer rows.Close()
 
-	missionRows, err := pgx.CollectRows(rows, pgx.RowToStructByName[models.Mission])
-	if err != nil {
-		return nil, fmt.Errorf("collect mission export rows: %w", err)
-	}
-	return missionRows, nil
+	return pgx.CollectRows(rows, pgx.RowToStructByName[MissionExport])
 }
 
-func writeEjCSV(c *gin.Context, filename string, rows []models.Ej) {
-	c.Header("Content-Type", "text/csv")
+func writeEjCSV(c *gin.Context, filename string, rows []EjExport) {
+	c.Header("Content-Type", "text/csv; charset=utf-8")
 	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
 	c.Status(http.StatusOK)
 
+	_, _ = c.Writer.Write([]byte("\xEF\xBB\xBF"))
 	writer := csv.NewWriter(c.Writer)
+	writer.Comma = ';'
+
 	_ = writer.Write([]string{
-		"numero_ej",
-		"date_creation",
-		"etat",
-		"fournisseur",
-		"libelle",
-		"liste_de_dates",
-		"marche",
-		"invest",
-		"ae",
-		"cp",
-		"reste_a_payer",
-		"ej_ht",
-		"ej_ttc",
-		"sf_ht",
-		"sf_ttc",
-		"fact_ht",
-		"fact_ttc",
-		"imputations_comptables",
-		"operations",
-		"ope_date_fin_paie",
-		"codes_nacres",
-		"code_analytique",
+		"numero_ej", "date_creation", "etat", "fournisseur", "libelle",
+		"liste_de_dates", "marche", "invest", "ae", "cp", "reste_a_payer",
+		"ej_ht", "ej_ttc", "sf_ht", "sf_ttc", "fact_ht", "fact_ttc",
+		"imputations_comptables", "Entités bud.", "Entités bud. ss montant", "operations", "ope_date_fin_paie",
+		"codes_nacres", "code_analytique", "Catégorie",
 	})
 
-	for _, ej := range rows {
+	for _, r := range rows {
 		_ = writer.Write([]string{
-			ej.NumeroEj,
-			ej.DateCreation,
-			ej.Etat,
-			ej.Fournisseur,
-			ej.Libelle,
-			strings.Join(ej.ListeDeDates, " | "),
-			ej.Marche,
-			ej.Invest,
-			strconv.FormatFloat(ej.Ae, 'f', -1, 64),
-			ej.Cp,
-			ej.ResteAPayer,
-			ej.EjHT,
-			ej.EjTTC,
-			ej.SfHT,
-			ej.SfTTC,
-			ej.FactHT,
-			ej.FactTTC,
-			ej.ImputationsCompt,
-			ej.Operations,
-			ej.OpeDateFinPaie,
-			ej.CodesNacres,
-			ej.CodeAnalytique,
+			r.NumeroEj,
+			r.DateCreation, r.Etat, r.Fournisseur, r.Libelle,
+			strings.Join(r.ListeDeDates, " | "),
+			r.Marche, r.Invest,
+			strconv.FormatFloat(r.Ae, 'f', 2, 64),
+			r.Cp, r.ResteAPayer, r.EjHT, r.EjTTC, r.SfHT, r.SfTTC,
+			r.FactHT, r.FactTTC, r.ImputationsCompt,
+			r.EntitesBud, r.EntitesBudSsMontant, r.Operations,
+			r.OpeDateFinPaie, r.CodesNacres, r.CodeAnalytique, r.Categorie,
 		})
 	}
 	writer.Flush()
 }
 
-func writeMissionCSV(c *gin.Context, filename string, rows []models.Mission) {
-	c.Header("Content-Type", "text/csv")
+func writeMissionCSV(c *gin.Context, filename string, rows []MissionExport) {
+	c.Header("Content-Type", "text/csv; charset=utf-8")
 	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%s", filename))
 	c.Status(http.StatusOK)
 
+	_, _ = c.Writer.Write([]byte("\xEF\xBB\xBF"))
 	writer := csv.NewWriter(c.Writer)
+	writer.Comma = ';'
+
 	_ = writer.Write([]string{
-		"exercice",
-		"mission",
-		"libelle",
-		"motif",
-		"liste_de_dates",
-		"missionnaire",
-		"montant",
-		"date_debut",
-		"date_fin",
-		"operation",
-		"date_fin_paie",
+		"exercice", "mission", "libelle", "motif", "liste_de_dates",
+		"missionnaire", "montant", "date_debut", "date_fin",
+		"Entités bud.", "Entités bud. ss montant", "operation", "date_fin_paie", "Catégorie",
 	})
 
-	for _, mission := range rows {
+	for _, r := range rows {
 		_ = writer.Write([]string{
-			mission.Exercice,
-			mission.Mission,
-			mission.Libelle,
-			mission.Motif,
-			strings.Join(mission.ListeDeDates, " | "),
-			mission.Missionnaire,
-			strconv.FormatFloat(mission.Montant, 'f', -1, 64),
-			mission.DateDebut,
-			mission.DateFin,
-			mission.Operation,
-			mission.DateFinPaie,
+			r.Exercice,
+			r.Mission.Mission,
+			r.Libelle,
+			r.Motif,
+			strings.Join(r.ListeDeDates, " | "),
+			r.Missionnaire,
+			strconv.FormatFloat(r.Montant, 'f', 2, 64),
+			r.DateDebut,
+			r.DateFin,
+			r.EntitesBud,
+			r.EntitesBudSsMontant,
+			r.Operation,
+			r.DateFinPaie,
+			r.Categorie,
 		})
 	}
 	writer.Flush()
