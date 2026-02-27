@@ -94,21 +94,9 @@ export default function AnalysisTable({
       <div className="sticky top-20 hidden xl:block w-72 shrink-0">
         <div className="flex flex-col gap-4 z-40 animate-fadeIn">
           {hasSelection && (
-            <div className="bg-slate-800 rounded-2xl shadow-xl p-5 text-white animate-slideInRight border border-slate-700">
-              <div className="flex items-center justify-between mb-4">
-                <span className="font-bold text-lg">
-                  {selectedOps.size} sélectionné(s)
-                </span>
-                <button
-                  onClick={() => setSelectedOps(new Set())}
-                  className="text-xs bg-slate-600 hover:bg-slate-500 px-2 py-1 rounded text-slate-200 transition-colors"
-                >
-                  Annuler
-                </button>
-              </div>
-
-              <div className="space-y-3 relative z-50">
-                <div className="relative">
+            <div className="bg-slate-800 rounded-2xl shadow-xl p-4 text-white border border-slate-700">
+              <div className="flex items-center gap-2 relative z-50 mb-4">
+                <div className="flex-1">
                   <OperationCategoryDropdown
                     year={year}
                     categories={categoryNames}
@@ -121,6 +109,12 @@ export default function AnalysisTable({
                   />
                 </div>
               </div>
+              <button
+                onClick={() => setSelectedOps(new Set())}
+                className="text-xs bg-slate-700 hover:bg-slate-600 px-2 py-1.5 rounded-md text-slate-300 transition-colors shrink-0"
+              >
+                Annuler
+              </button>
             </div>
           )}
 
