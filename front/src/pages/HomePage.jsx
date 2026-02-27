@@ -29,7 +29,6 @@ useEffect(() => {
         try {
             const url = `/api/v1/analyse/${encodeURIComponent(year)}`;
             const response = await authFetch(url);
-            
             if (response.ok) {
                 setHasAnalyzed(true);
             } else if (response.status === 404) {

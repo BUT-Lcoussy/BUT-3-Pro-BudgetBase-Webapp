@@ -27,6 +27,8 @@ export default function AnalyseDetailPage() {
   // Données
   const [budgetEntities, setBudgetEntities] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [repartition, setRepartition] = useState([]);
+  const [largeTotal, setLargeTotal] = useState(0);
   
   // États d'interaction
   const [selectedBes, setSelectedBes] = useState(DEFAULT_CRBS); 
@@ -69,6 +71,21 @@ export default function AnalyseDetailPage() {
       setLoading(false);
     }
   };
+
+  const fetchRepartition = async () => {
+    try {
+      const res = await authFetch(`/api/v1/analyse/${year}/detail/total-repartition`);
+      console.log(res)
+      if (!res.ok) throw new Error("Erreur réseau");
+      const data = await res.json();
+      setRepartition(data.repartition || []);
+      setLargeTotal(data.large_total || 0);
+    } catch (err) {
+      console.error(err);
+      setNotification("Impossible de charger la répartition.");
+    }
+  };
+
 
   const removeBe = (id) => {
       setSelectedBes(prev => prev.filter(item => item !== id));
@@ -159,12 +176,15 @@ export default function AnalyseDetailPage() {
   useEffect(() => {
     setExpandedCategory(null);
     setOperations([]);
-    setBudgetEntities([]); 
+    setBudgetEntities([]);
+    setRepartition([]);
+    setLargeTotal(0); 
   }, [year]);
 
   useEffect(() => {
     if (!year) return;
     fetchGlobalData();
+    fetchRepartition();
   }, [year, selectedBes]);
 
   useEffect(() => {
@@ -218,6 +238,7 @@ export default function AnalyseDetailPage() {
 
   const handleRefresh = () => {
     fetchGlobalData();
+    fetchRepartition();
     if (expandedCategory) {
         fetchOperations();
     }
@@ -443,7 +464,9 @@ export default function AnalyseDetailPage() {
             // Données séparées
             toCategorizeData={toCategorizeData}
             categories={standardCategories}
-            totalYearAE={totalYearAE} // On passe le total
+            totalYearAE={largeTotal} // On passe le total
+            totalYearFilteredAE={totalYearAE} 
+            repartition={repartition} 
             // Etats
             expandedCategory={expandedCategory}
             onToggleCategory={(cat) =>

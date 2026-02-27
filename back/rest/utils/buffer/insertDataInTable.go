@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"strings"
+	"unicode"
 	"workbench/budgetBase/rest/connect"
 )
 
@@ -34,14 +35,28 @@ func InsertDataInTable(table string, Buf []byte) error {
 	for _, rec := range records[1:] {
 		row := make([]interface{}, len(rec))
 		for i, val := range rec {
-			s := val
+			s := strings.TrimSpace(val)
 			if cols[i] == "liste_de_dates" {
 				s = strings.Trim(s, "[]")
 				s = strings.ReplaceAll(s, "'", "")
-				s = strings.ReplaceAll(s, " ", "")
-				s = "{" + s + "}"
+				s = strings.Map(func(r rune) rune {
+					if unicode.IsSpace(r) {
+						return -1
+					}
+					return r
+				}, s)
+				if s == "" {
+					row[i] = nil
+				} else {
+					row[i] = "{" + s + "}"
+				}
+				continue
 			}
-			row[i] = s
+			if s == "" {
+				row[i] = nil
+			} else {
+				row[i] = s
+			}
 		}
 		rows = append(rows, row)
 	}
