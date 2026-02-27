@@ -14,9 +14,10 @@ import (
 func RecategorizeOperation(c *gin.Context) {
 	year := c.Param("year")
 	oldCategory, _ := url.QueryUnescape(c.Param("category"))
+	newYear, _ := url.QueryUnescape(c.Param("newYear"))
 	newCategory, _ := url.QueryUnescape(c.Param("newCategory"))
 
-	if oldCategory == "" || newCategory == "" || year == "" {
+	if oldCategory == "" || newCategory == "" || year == "" || newYear == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "missing parameters"})
 		return
 	}
@@ -30,7 +31,7 @@ func RecategorizeOperation(c *gin.Context) {
 	}
 
 	oldAcID := year + "/" + oldCategory
-	newAcID := year + "/" + newCategory
+	newAcID := newYear + "/" + newCategory
 
 	operationHub := hub.GetContextHub[operation.OperationExtend](c, "operation")
 	movedOps, err := operationHub.MoveOperations(c, operationHub.Pool, body.Ids, oldAcID, newAcID)
@@ -43,6 +44,7 @@ func RecategorizeOperation(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"message":              "Recategorization successful",
+		"year_changed":         year != newYear,
 		"moved_count":          len(movedOps.SuccessfulOps),
 		"failed_to_move_count": len(movedOps.UnsuccessfulOps),
 		"moved_details":        movedOps,
