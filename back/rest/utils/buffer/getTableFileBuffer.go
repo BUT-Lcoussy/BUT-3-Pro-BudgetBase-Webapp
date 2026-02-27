@@ -7,23 +7,42 @@ import (
 )
 
 func ReadUploadedCSV(ctx *gin.Context, filename string) ([]byte, error) {
-	file, err := ctx.FormFile(filename)
+	form, err := ctx.MultipartForm()
 	if err != nil {
 		return nil, nil
 	}
 
-	f, err := file.Open()
-	if err != nil {
-		return nil, err
+	files := form.File[filename]
+	if len(files) == 0 {
+		return nil, nil
 	}
-	defer f.Close()
 
-	var buf bytes.Buffer
-	buf.ReadFrom(f)
+	var combined bytes.Buffer
+	firstFile := true
 
-	data := buf.Bytes()
+	for _, fileHeader := range files {
+		f, err := fileHeader.Open()
+		if err != nil {
+			return nil, err
+		}
+		defer f.Close()
 
-	data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
+		var buf bytes.Buffer
+		buf.ReadFrom(f)
 
-	return data, nil
+		data := buf.Bytes()
+		data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
+
+		if firstFile {
+			combined.Write(data)
+			firstFile = false
+		} else {
+			newline := bytes.IndexByte(data, '\n')
+			if newline != -1 && newline+1 < len(data) {
+				combined.Write(data[newline+1:])
+			}
+		}
+	}
+
+	return combined.Bytes(), nil
 }

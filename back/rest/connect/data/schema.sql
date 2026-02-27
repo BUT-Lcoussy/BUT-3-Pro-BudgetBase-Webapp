@@ -1,19 +1,19 @@
--- DROP TABLE IF EXISTS budgetbase.op_budget_entity CASCADE;
--- DROP TABLE IF EXISTS budgetbase.op_analysis_category CASCADE;
--- DROP TABLE IF EXISTS budgetbase.budget_entity CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.be_crb CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
--- -- DROP TYPE  IF EXISTS budgetbase.user_role CASCADE;
+DROP TABLE IF EXISTS budgetbase.op_budget_entity CASCADE;
+DROP TABLE IF EXISTS budgetbase.op_analysis_category CASCADE;
+DROP TABLE IF EXISTS budgetbase.budget_entity CASCADE;
+DROP TYPE  IF EXISTS budgetbase.be_crb CASCADE;
+DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
+DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
+DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
+-- DROP TYPE  IF EXISTS budgetbase.user_role CASCADE;
 
--- DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
--- DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
--- DROP TABLE IF EXISTS budgetbase.analysis CASCADE;
--- DROP TABLE IF EXISTS budgetbase.operation CASCADE;
--- DROP TABLE IF EXISTS budgetbase.mission CASCADE;
--- DROP TABLE IF EXISTS budgetbase.ej CASCADE;
--- -- DROP TABLE IF EXISTS budgetbase.users CASCADE;
+DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
+DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
+DROP TABLE IF EXISTS budgetbase.analysis CASCADE;
+DROP TABLE IF EXISTS budgetbase.operation CASCADE;
+DROP TABLE IF EXISTS budgetbase.mission CASCADE;
+DROP TABLE IF EXISTS budgetbase.ej CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.users CASCADE;
 
 -- =======================
 -- Schema budgetbase
@@ -233,7 +233,7 @@ BEGIN
     --     EXTRACT(YEAR FROM to_date(NEW.date_creation,'DD/MM/YYYY'))::TEXT
     -- );
     computed_year := EXTRACT(YEAR FROM to_date(NEW.date_creation,'DD/MM/YYYY'))::TEXT;
-    ae_numeric := replace(NEW.ae, ',', '.')::numeric;
+    ae_numeric := COALESCE(NULLIF(replace(NEW.ae, ',', '.'), ''), '0')::numeric;
 
     INSERT INTO budgetbase.operation (ej_id, ae, year)
     VALUES (NEW.numero_ej, ae_numeric, computed_year);
@@ -269,7 +269,7 @@ BEGIN
     --     NEW.exercice
     -- );
     computed_year := NEW.exercice;
-    ae_numeric := replace(NEW.montant, ',', '.')::numeric;
+    ae_numeric := COALESCE(NULLIF(replace(NEW.montant, ',', '.'), ''), '0')::numeric;
 
     INSERT INTO budgetbase.operation (mission_id, ae, year)
     VALUES (NEW.id, ae_numeric, computed_year);
