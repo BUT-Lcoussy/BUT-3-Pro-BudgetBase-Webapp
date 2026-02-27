@@ -75,3 +75,27 @@ func FetchFilteredDetailledCategory(c *gin.Context) {
 		"operations": filteredOps,
 	})
 }
+
+func FetchAnalyseDetailledTotalRepartition(c *gin.Context) {
+	year := c.Param("year")
+	budgetEntityHub := hub.GetContextHub[budgetentity.BudgetEntityExtend](c, "budget_entity")
+
+	repartition, err := budgetEntityHub.GetTotalRepartition(c, budgetEntityHub.Pool, year)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": fmt.Sprintf("can't get repartition for %s: %v", year, err),
+		})
+		return
+	}
+
+	var largeTotal float64
+	for _, r := range repartition {
+		largeTotal += r.TotalAe
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"year":        year,
+		"large_total": largeTotal,
+		"repartition": repartition,
+	})
+}

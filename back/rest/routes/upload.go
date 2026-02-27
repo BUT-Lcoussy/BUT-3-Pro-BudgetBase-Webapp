@@ -100,7 +100,7 @@ func Upload(c *gin.Context) {
 				[]string{"be_id", "op_id", "ae"},
 				rows,
 			); err != nil {
-				log.Println("insert into mission_ej failed:", err)
+				log.Println("insert into op_budget_entity failed:", err)
 			}
 		}
 	}

@@ -13,7 +13,9 @@ const formatCurrency = (amount) => {
 export default function AnalysisTable({
   toCategorizeData,
   categories = [],
+  totalYearFilteredAE = 0, 
   totalYearAE = 0,
+  repartition= [], 
   expandedCategory,
   onToggleCategory,
   operations = [],
@@ -26,6 +28,8 @@ export default function AnalysisTable({
   const { year } = useParams();
   const [selectedOps, setSelectedOps] = useState(new Set());
   const [lastSelectedId, setLastSelectedId] = useState(null); // Pour le Shift+Click
+  const [showRepartition, setShowRepartition] = useState(false);
+
 
   // Reset sélection quand on change de catégorie
   useEffect(() => {
@@ -89,41 +93,109 @@ export default function AnalysisTable({
     return (
       <div className="sticky top-20 hidden xl:block w-72 shrink-0">
         <div className="flex flex-col gap-4 z-40 animate-fadeIn">
-          <div className="bg-white rounded-2xl shadow-lg border border-slate-100 p-6 relative overflow-hidden group hover:shadow-xl transition-all">
-            <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Total Annuel {year}</p>
-            <p className="text-3xl font-extrabold text-slate-800 tracking-tight">
-              {formatCurrency(totalYearAE)}
-            </p>
-          </div>
-
           {hasSelection && (
             <div className="bg-slate-800 rounded-2xl shadow-xl p-5 text-white animate-slideInRight border border-slate-700">
               <div className="flex items-center justify-between mb-4">
-                <span className="font-bold text-lg">{selectedOps.size} sélectionné(s)</span>
-                <button 
+                <span className="font-bold text-lg">
+                  {selectedOps.size} sélectionné(s)
+                </span>
+                <button
                   onClick={() => setSelectedOps(new Set())}
                   className="text-xs bg-slate-600 hover:bg-slate-500 px-2 py-1 rounded text-slate-200 transition-colors"
                 >
                   Annuler
                 </button>
               </div>
-              
+
               <div className="space-y-3 relative z-50">
                 <div className="relative">
-                  <OperationCategoryDropdown 
-                      year={year}
-                      categories={categoryNames}
-                      currentCategory={expandedCategory} 
-                      selectedIds={Array.from(selectedOps)}
-                      onUpdate={() => {
-                          setSelectedOps(new Set());
-                        if (onRefresh) onRefresh();
-                      }}
+                  <OperationCategoryDropdown
+                    year={year}
+                    categories={categoryNames}
+                    currentCategory={expandedCategory}
+                    selectedIds={Array.from(selectedOps)}
+                    onUpdate={() => {
+                      setSelectedOps(new Set());
+                      if (onRefresh) onRefresh();
+                    }}
                   />
                 </div>
               </div>
             </div>
           )}
+
+          <div className="bg-white rounded-2xl shadow-lg border border-slate-100 p-6 relative overflow-hidden group hover:shadow-xl transition-all">
+            <div className="mb-4">
+              <p className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">
+                Total Annuel {year}
+              </p>
+              <p className="text-3xl font-extrabold text-slate-800 tracking-tight">
+                {formatCurrency(totalYearAE)}
+              </p>
+            </div>
+            {selectedCrbs && selectedCrbs.length > 0 && (
+              <div className="mb-4">
+                <p className="text-indigo-400 text-xs font-bold uppercase tracking-wider mb-2">
+                  Filtré Par Entités Budgétaire
+                </p>
+                <p className="text-3xl font-extrabold text-slate-800 tracking-tight">
+                  {formatCurrency(totalYearFilteredAE)}
+                </p>
+              </div>
+            )}
+            <button
+              onClick={() => setShowRepartition((prev) => !prev)}
+              className="flex items-center justify-between w-full gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white hover:border-slate-300 hover:shadow-sm transition-all duration-150 group"
+            >
+              <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest group-hover:text-indigo-700 transition-colors">
+                Répartition par entité
+              </span>
+              <span
+                className={`text-indigo-400 text-[10px] transition-transform duration-200 ${showRepartition ? "" : "rotate-180"}`}
+              >
+                ▲
+              </span>
+            </button>
+            {showRepartition && (
+              <div className="mt-4 space-y-1 border-t border-slate-100 pt-4">
+                {repartition.length === 0 ? (
+                  <p className="text-slate-400 text-xs">Aucune donnée.</p>
+                ) : (
+                  <div className="mt-2 overflow-y-auto max-h-64 pr-1 space-y-0 scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent">
+                    {repartition.map((r) => {
+                      const isActive =
+                        selectedCrbs.length === 0 ||
+                        selectedCrbs.includes(r.id);
+                      return (
+                        <div
+                          key={r.id}
+                          className={`flex flex-col gap-0.5 py-1.5 border-b border-slate-100 last:border-0 transition-opacity`}
+                        >
+                          <span className="text-slate-600 font-medium text-xs leading-snug">
+                            {[r.crb, r.so, r.sub_so]
+                              .filter(Boolean)
+                              .join(" / ")}
+                          </span>
+                          <div className="flex items-center justify-between">
+                            <span
+                              className={`text-xs font-semibold ${isActive ? "text-indigo-600" : "text-slate-600"}`}
+                            >
+                              {r.percentage.toFixed(1)}%
+                            </span>
+                            <span
+                              className={`${isActive ? "text-indigo-600" : "text-slate-600"} font-bold text-sm font-mono`}
+                            >
+                              {formatCurrency(r.total_ae)}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     );

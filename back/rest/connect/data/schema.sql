@@ -1,18 +1,18 @@
--- DROP TABLE IF EXISTS budgetbase.op_budget_entity CASCADE;
--- DROP TABLE IF EXISTS budgetbase.op_analysis_category CASCADE;
--- DROP TABLE IF EXISTS budgetbase.budget_entity CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.be_crb CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
+DROP TABLE IF EXISTS budgetbase.op_budget_entity CASCADE;
+DROP TABLE IF EXISTS budgetbase.op_analysis_category CASCADE;
+DROP TABLE IF EXISTS budgetbase.budget_entity CASCADE;
+DROP TYPE  IF EXISTS budgetbase.be_crb CASCADE;
+DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
+DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
+DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
 -- DROP TYPE  IF EXISTS budgetbase.user_role CASCADE;
 
--- DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
--- DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
--- DROP TABLE IF EXISTS budgetbase.analysis CASCADE;
--- DROP TABLE IF EXISTS budgetbase.operation CASCADE;
--- DROP TABLE IF EXISTS budgetbase.mission CASCADE;
--- DROP TABLE IF EXISTS budgetbase.ej CASCADE;
+DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
+DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
+DROP TABLE IF EXISTS budgetbase.analysis CASCADE;
+DROP TABLE IF EXISTS budgetbase.operation CASCADE;
+DROP TABLE IF EXISTS budgetbase.mission CASCADE;
+DROP TABLE IF EXISTS budgetbase.ej CASCADE;
 -- DROP TABLE IF EXISTS budgetbase.users CASCADE;
 
 -- =======================
@@ -107,7 +107,8 @@ CREATE TABLE IF NOT EXISTS ej (
 -- =======================
 CREATE TABLE IF NOT EXISTS mission (
     exercice TEXT NOT NULL,
-    mission TEXT PRIMARY KEY,
+    mission TEXT NOT NULL,
+    id TEXT GENERATED ALWAYS AS (mission || '-' || exercice) STORED UNIQUE,
     libelle TEXT,
     motif TEXT,
     liste_de_dates TEXT[],
@@ -116,7 +117,8 @@ CREATE TABLE IF NOT EXISTS mission (
     date_debut TEXT,
     date_fin TEXT,
     operation TEXT,
-    date_fin_paie TEXT
+    date_fin_paie TEXT,
+    PRIMARY KEY (exercice, mission)
 );
 
 -- =======================
@@ -135,7 +137,7 @@ CREATE TABLE IF NOT EXISTS operation (
     type_id TEXT GENERATED ALWAYS AS (
         CASE 
             WHEN ej_id IS NOT NULL THEN 'numero_ej' 
-            WHEN mission_id IS NOT NULL THEN 'mission' 
+            WHEN mission_id IS NOT NULL THEN 'id' 
         END
     ) STORED,
 
@@ -144,7 +146,7 @@ CREATE TABLE IF NOT EXISTS operation (
 
     PRIMARY KEY (id),
     CONSTRAINT fk_ej FOREIGN KEY (ej_id) REFERENCES ej(numero_ej) ON DELETE CASCADE,
-    CONSTRAINT fk_mission FOREIGN KEY (mission_id) REFERENCES mission(mission) ON DELETE CASCADE,
+    CONSTRAINT fk_mission FOREIGN KEY (mission_id) REFERENCES mission(id) ON DELETE CASCADE,
     CONSTRAINT ck_ej_or_mission CHECK (
         (ej_id IS NOT NULL AND mission_id IS NULL) OR 
         (ej_id IS NULL AND mission_id IS NOT NULL)
@@ -189,7 +191,7 @@ CREATE TABLE IF NOT EXISTS mission_ej (
     mission_id TEXT NOT NULL,
     ej_id TEXT NOT NULL,
     PRIMARY KEY (mission_id, ej_id),
-    CONSTRAINT fk_mission FOREIGN KEY (mission_id) REFERENCES mission(mission) ON DELETE CASCADE,
+    CONSTRAINT fk_mission FOREIGN KEY (mission_id) REFERENCES mission(id) ON DELETE CASCADE,
     CONSTRAINT fk_ej FOREIGN KEY (ej_id) REFERENCES ej(numero_ej) ON DELETE CASCADE
 );
 
@@ -230,12 +232,13 @@ BEGIN
          FROM unnest(NEW.liste_de_dates) AS d),
         EXTRACT(YEAR FROM to_date(NEW.date_creation,'DD/MM/YYYY'))::TEXT
     );
-    ae_numeric := replace(NEW.ae, ',', '.')::numeric;
+    ae_numeric := CASE 
+        WHEN NEW.ae IS NULL OR trim(NEW.ae) = '' THEN 0 
+        ELSE replace(replace(trim(NEW.ae), ' ', ''), ',', '.')::numeric 
+    END;
 
     INSERT INTO budgetbase.operation (ej_id, ae, year)
     VALUES (NEW.numero_ej, ae_numeric, computed_year);
-
-
 
     RETURN NEW;
 END;
@@ -267,10 +270,13 @@ BEGIN
          FROM unnest(NEW.liste_de_dates) AS d),
         NEW.exercice
     );
-    ae_numeric := replace(NEW.montant, ',', '.')::numeric;
+    ae_numeric := CASE 
+        WHEN NEW.montant IS NULL OR trim(NEW.montant) = '' THEN 0 
+        ELSE replace(replace(trim(NEW.montant), ' ', ''), ',', '.')::numeric 
+    END;
 
     INSERT INTO budgetbase.operation (mission_id, ae, year)
-    VALUES (NEW.mission, ae_numeric, computed_year);
+    VALUES (NEW.id, ae_numeric, computed_year);
 
     RETURN NEW;
 END;
@@ -433,4 +439,63 @@ $$BEGIN
 EXCEPTION
     WHEN duplicate_object THEN
         NULL;
+END;$$;
+
+-- ==============================================
+-- Trigger Format Mission Id On Upload
+-- ==============================================
+-- =======================
+-- Trigger Id To Mission Id (mission_ej)
+-- =======================
+CREATE OR REPLACE FUNCTION format_id_to_mission_id()
+RETURNS TRIGGER AS $$
+BEGIN
+    SELECT id INTO NEW.mission_id
+    FROM budgetbase.mission
+    WHERE mission = NEW.mission_id
+    LIMIT 1;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $$BEGIN
+    CREATE TRIGGER trg_id_to_mission_id
+    BEFORE INSERT ON budgetbase.mission_ej
+    FOR EACH ROW EXECUTE FUNCTION format_id_to_mission_id();
+EXCEPTION WHEN duplicate_object THEN NULL;
+END;$$;
+
+-- =======================
+-- Trigger Id To Operation Id (op_budget_entity)
+-- =======================
+CREATE OR REPLACE FUNCTION format_id_to_operation_id()
+RETURNS TRIGGER AS $$
+DECLARE
+    raw_id   TEXT;
+    resolved TEXT;
+BEGIN
+    raw_id := NEW.op_id;
+    SELECT id INTO resolved
+    FROM budgetbase.operation
+    WHERE ej_id = raw_id
+    LIMIT 1;
+
+    IF resolved IS NULL THEN
+        SELECT o.id INTO resolved
+        FROM budgetbase.operation o
+        JOIN budgetbase.mission m ON o.mission_id = m.id
+        WHERE m.mission = raw_id
+        LIMIT 1;
+    END IF;
+
+    NEW.op_id := resolved;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DO $$BEGIN
+    CREATE TRIGGER trg_id_to_operation_id
+    BEFORE INSERT ON budgetbase.op_budget_entity
+    FOR EACH ROW EXECUTE FUNCTION format_id_to_operation_id();
+EXCEPTION WHEN duplicate_object THEN NULL;
 END;$$;

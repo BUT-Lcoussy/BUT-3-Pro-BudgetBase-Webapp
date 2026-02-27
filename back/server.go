@@ -96,6 +96,7 @@ func main() {
 			{
 				analysis.GET("/:year", fetchanalyse.FetchAnalyse)
 				analysis.GET("/:year/detail", fetchanalyse.FetchAnalyseDetailled)
+				analysis.GET("/:year/detail/total-repartition", fetchanalyse.FetchAnalyseDetailledTotalRepartition)
 				analysis.GET("/:year/detail/:category", fetchanalyse.FetchFilteredDetailledCategory)
 				analysis.GET("/:year/detail/export/ej", fetchanalyse.ExportEjCSV)
 				analysis.GET("/:year/detail/export/mission", fetchanalyse.ExportMissionCSV)
