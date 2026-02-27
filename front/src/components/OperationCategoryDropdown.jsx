@@ -35,7 +35,6 @@ export default function OperationCategoryDropdown({
         setIsOpen(false);
         setMode(null);
         setTargetYear(year);
-        setYearOffset(0);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
