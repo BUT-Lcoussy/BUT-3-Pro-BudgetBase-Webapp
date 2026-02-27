@@ -52,6 +52,7 @@ type Ej struct {
 type Mission struct {
 	Exercice     string   `json:"exercice" db:"exercice"`
 	Mission      string   `json:"mission" db:"mission"`
+	ID           string   `json:"id" db:"id"`
 	Libelle      string   `json:"libelle" db:"libelle"`
 	Motif        string   `json:"motif" db:"motif"`
 	ListeDeDates []string `json:"liste_de_dates" db:"liste_de_dates"`
