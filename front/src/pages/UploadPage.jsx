@@ -64,11 +64,7 @@ export default function UploadPage() {
         headers: {"noContent-Type":true}
       });
 
-      if (!response.ok) throw new Error("Erreur technique lors de l'upload");
-      
-      const result = await response.json();
-      console.log("Upload réussi", result);
-      
+      if (!response.ok) throw new Error("Erreur technique lors de l'upload");      
       setNotification("✅ Importation réussie !");
       setFiles([]); // Reset
       

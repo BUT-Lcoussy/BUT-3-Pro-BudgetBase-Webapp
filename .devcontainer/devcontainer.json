@@ -61,6 +61,6 @@
         "--name",
         "BudgetBase-devcontainer"
 	],
-    "postStartCommand": "cd /workspaces/BudgetBaseApp/front && npm install",// && cd /workspaces/BudgetBaseApp/back && go install",
+    "postStartCommand": "cd /workspaces/BudgetBaseApp/front && npm install && cd /workspaces/BudgetBaseApp/back && go mod tidy",
     "remoteUser": "vscode"
 }

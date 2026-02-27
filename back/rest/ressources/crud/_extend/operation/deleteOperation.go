@@ -32,42 +32,6 @@ func updateAnalysisTime(ctx context.Context, pool *pgxpool.Pool, year string) er
 	return nil
 }
 
-// func updateAnalysisCategoryOfOperation(ctx context.Context, operation *models.Operation) error {
-// 	pool := connect.GetPool()
-
-// 	if err := updateAnalysisTime(ctx, pool, operation.Year); err != nil {
-// 		return fmt.Errorf("Update update_time of an analysis failed : %w", err)
-// 	}
-
-// 	if err := getAnalysisCategoryByOperation(operation); err != nil {
-// 		return fmt.Errorf("Get the category of the operation %s : %w", operation.ID, err)
-// 	}
-
-// 	query := `
-// 		UPDATE budgetbase.analysis_category
-// 		SET operation_nb = operation_nb - 1,
-// 			total_ae = total_ae - $1
-// 		WHERE year = $2 AND category = $3;
-// 	`
-// 	_, err := pool.Query(context.Background(), query, operation.Ae, operation.Year, operation.AnalysisCategory.AnalysisCategory.Category)
-// 	if err != nil {
-// 		return fmt.Errorf("update analysis category %s for this operation removal %s : %w", operation.AnalysisCategory.AnalysisCategory.Category, operation.ID, err)
-// 	}
-// 	return nil
-// }
-
-// func (e *OperationExtend) Delete(ctx context.Context, pool *pgxpool.Pool, id string) error {
-// 	if err := e.DefaultCrud.Get(ctx, pool, id); err != nil {
-// 		return fmt.Errorf("default Get failed: %w", err)
-// 	}
-// 	updateAnalysisCategoryOfOperation(ctx, e.Target)
-// 	deleteOpByOperation(id, e.Target.Type, e.Target.TypeID)
-
-//		if err := e.DefaultCrud.Delete(ctx, pool, id); err != nil {
-//			return fmt.Errorf("default Delete failed: %w", err)
-//		}
-//		return nil
-//	}
 func (e *OperationExtend) Delete(ctx context.Context, pool *pgxpool.Pool, id string) error {
 	if err := e.DefaultCrud.Get(ctx, pool, id); err != nil {
 		return fmt.Errorf("default Get failed: %w", err)
@@ -79,7 +43,7 @@ func (e *OperationExtend) Delete(ctx context.Context, pool *pgxpool.Pool, id str
 	if err != nil {
 		return fmt.Errorf("failed to execute delete (reset) query: %w", err)
 	}
-	log.Printf("Opération %s réinitialisée vers la catégorie 'À Catégoriser' (Soft Delete)", id)
+	log.Printf("Operation %s reset to category 'À Catégoriser' (Soft Delete)", id)
 
 	return nil
 }

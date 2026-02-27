@@ -78,7 +78,6 @@ export default function AnalyseGraph({ selectedYear }) {
         return res.json();
       })
       .then((json) => {
-        console.log(json)
         const categories = json?.analyse?.categories || [];
         const normalized = categories.map((cat) => ({
           id: cat.id ?? cat.category,

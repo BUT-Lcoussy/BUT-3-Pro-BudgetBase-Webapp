@@ -78,7 +78,7 @@ func InsertRowsByTransaction(table string, columns []string, rows [][]interface{
 	}
 
 	query := fmt.Sprintf(
-		`INSERT INTO budgetbase.%s (%s) VALUES (%s)`,
+		`INSERT INTO budgetbase.%s (%s) VALUES (%s) ON CONFLICT DO NOTHING`,
 		table,
 		strings.Join(columns, ", "),
 		strings.Join(placeholders, ", "),

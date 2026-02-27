@@ -14,7 +14,7 @@ func SetDB() {
 	if env == "dev" {
 		err := godotenv.Overload("../.env")
 		if err != nil {
-			log.Printf("Impossible de charger le fichier .env: %v", err)
+			log.Printf("Unable to load .env file: %v", err)
 		}
 	}
 

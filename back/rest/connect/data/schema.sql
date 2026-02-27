@@ -1,19 +1,19 @@
--- DROP TABLE IF EXISTS budgetbase.op_budget_entity CASCADE;
--- DROP TABLE IF EXISTS budgetbase.op_analysis_category CASCADE;
--- DROP TABLE IF EXISTS budgetbase.budget_entity CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.be_crb CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
--- DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
--- -- DROP TYPE  IF EXISTS budgetbase.user_role CASCADE;
+DROP TABLE IF EXISTS budgetbase.op_budget_entity CASCADE;
+DROP TABLE IF EXISTS budgetbase.op_analysis_category CASCADE;
+DROP TABLE IF EXISTS budgetbase.budget_entity CASCADE;
+DROP TYPE  IF EXISTS budgetbase.be_crb CASCADE;
+DROP TYPE  IF EXISTS budgetbase.be_so CASCADE;
+DROP TYPE  IF EXISTS budgetbase.be_sub_so CASCADE;
+DROP TYPE  IF EXISTS budgetbase.scan_categories CASCADE;
+-- DROP TYPE  IF EXISTS budgetbase.user_role CASCADE;
 
--- DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
--- DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
--- DROP TABLE IF EXISTS budgetbase.analysis CASCADE;
--- DROP TABLE IF EXISTS budgetbase.operation CASCADE;
--- DROP TABLE IF EXISTS budgetbase.mission CASCADE;
--- DROP TABLE IF EXISTS budgetbase.ej CASCADE;
--- -- DROP TABLE IF EXISTS budgetbase.users CASCADE;
+DROP TABLE IF EXISTS budgetbase.mission_ej CASCADE;
+DROP TABLE IF EXISTS budgetbase.analysis_category CASCADE;
+DROP TABLE IF EXISTS budgetbase.analysis CASCADE;
+DROP TABLE IF EXISTS budgetbase.operation CASCADE;
+DROP TABLE IF EXISTS budgetbase.mission CASCADE;
+DROP TABLE IF EXISTS budgetbase.ej CASCADE;
+-- DROP TABLE IF EXISTS budgetbase.users CASCADE;
 
 -- =======================
 -- Schema budgetbase
@@ -227,11 +227,6 @@ DECLARE
     computed_year TEXT;
     ae_numeric NUMERIC;
 BEGIN
-    -- computed_year := COALESCE(
-    --     (SELECT MIN(EXTRACT(YEAR FROM to_date(d,'DD/MM/YYYY')))::TEXT
-    --      FROM unnest(NEW.liste_de_dates) AS d),
-    --     EXTRACT(YEAR FROM to_date(NEW.date_creation,'DD/MM/YYYY'))::TEXT
-    -- );
     computed_year := EXTRACT(YEAR FROM to_date(NEW.date_creation,'DD/MM/YYYY'))::TEXT;
     ae_numeric := COALESCE(NULLIF(replace(NEW.ae, ',', '.'), ''), '0')::numeric;
 
@@ -263,11 +258,6 @@ DECLARE
     ae_numeric NUMERIC;
 
 BEGIN
-    -- computed_year := COALESCE(
-    --     (SELECT MIN(EXTRACT(YEAR FROM to_date(d,'DD/MM/YYYY')))::TEXT
-    --      FROM unnest(NEW.liste_de_dates) AS d),
-    --     NEW.exercice
-    -- );
     computed_year := NEW.exercice;
     ae_numeric := COALESCE(NULLIF(replace(NEW.montant, ',', '.'), ''), '0')::numeric;
 
@@ -445,11 +435,22 @@ END;$$;
 -- =======================
 CREATE OR REPLACE FUNCTION format_id_to_mission_id()
 RETURNS TRIGGER AS $$
+DECLARE
+    resolved TEXT;
 BEGIN
-    SELECT id INTO NEW.mission_id
+    SELECT id INTO resolved
     FROM budgetbase.mission
-    WHERE mission = NEW.mission_id
+    WHERE id = NEW.mission_id
     LIMIT 1;
+
+    IF resolved IS NULL THEN
+        SELECT id INTO resolved
+        FROM budgetbase.mission
+        WHERE mission = split_part(NEW.mission_id, '-', 1)
+        LIMIT 1;
+    END IF;
+
+    NEW.mission_id := resolved;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
@@ -471,16 +472,24 @@ DECLARE
     resolved TEXT;
 BEGIN
     raw_id := NEW.op_id;
+
     SELECT id INTO resolved
     FROM budgetbase.operation
-    WHERE ej_id = raw_id
+    WHERE id = raw_id
     LIMIT 1;
+
+    IF resolved IS NULL THEN
+        SELECT id INTO resolved
+        FROM budgetbase.operation
+        WHERE ej_id = raw_id
+        LIMIT 1;
+    END IF;
 
     IF resolved IS NULL THEN
         SELECT o.id INTO resolved
         FROM budgetbase.operation o
         JOIN budgetbase.mission m ON o.mission_id = m.id
-        WHERE m.mission = raw_id
+        WHERE m.mission = split_part(raw_id, '-', 1)
         LIMIT 1;
     END IF;
 

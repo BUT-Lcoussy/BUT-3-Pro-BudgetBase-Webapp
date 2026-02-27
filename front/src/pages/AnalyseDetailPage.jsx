@@ -75,7 +75,6 @@ export default function AnalyseDetailPage() {
   const fetchRepartition = async () => {
     try {
       const res = await authFetch(`/api/v1/analyse/${year}/detail/total-repartition`);
-      console.log(res)
       if (!res.ok) throw new Error("Erreur réseau");
       const data = await res.json();
       setRepartition(data.repartition || []);
