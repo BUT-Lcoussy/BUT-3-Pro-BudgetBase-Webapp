@@ -227,15 +227,13 @@ DECLARE
     computed_year TEXT;
     ae_numeric NUMERIC;
 BEGIN
-    computed_year := COALESCE(
-        (SELECT MIN(EXTRACT(YEAR FROM to_date(d,'DD/MM/YYYY')))::TEXT
-         FROM unnest(NEW.liste_de_dates) AS d),
-        EXTRACT(YEAR FROM to_date(NEW.date_creation,'DD/MM/YYYY'))::TEXT
-    );
-    ae_numeric := CASE 
-        WHEN NEW.ae IS NULL OR trim(NEW.ae) = '' THEN 0 
-        ELSE replace(replace(trim(NEW.ae), ' ', ''), ',', '.')::numeric 
-    END;
+    -- computed_year := COALESCE(
+    --     (SELECT MIN(EXTRACT(YEAR FROM to_date(d,'DD/MM/YYYY')))::TEXT
+    --      FROM unnest(NEW.liste_de_dates) AS d),
+    --     EXTRACT(YEAR FROM to_date(NEW.date_creation,'DD/MM/YYYY'))::TEXT
+    -- );
+    computed_year := EXTRACT(YEAR FROM to_date(NEW.date_creation,'DD/MM/YYYY'))::TEXT;
+    ae_numeric := replace(NEW.ae, ',', '.')::numeric;
 
     INSERT INTO budgetbase.operation (ej_id, ae, year)
     VALUES (NEW.numero_ej, ae_numeric, computed_year);
@@ -265,15 +263,13 @@ DECLARE
     ae_numeric NUMERIC;
 
 BEGIN
-    computed_year := COALESCE(
-        (SELECT MIN(EXTRACT(YEAR FROM to_date(d,'DD/MM/YYYY')))::TEXT
-         FROM unnest(NEW.liste_de_dates) AS d),
-        NEW.exercice
-    );
-    ae_numeric := CASE 
-        WHEN NEW.montant IS NULL OR trim(NEW.montant) = '' THEN 0 
-        ELSE replace(replace(trim(NEW.montant), ' ', ''), ',', '.')::numeric 
-    END;
+    -- computed_year := COALESCE(
+    --     (SELECT MIN(EXTRACT(YEAR FROM to_date(d,'DD/MM/YYYY')))::TEXT
+    --      FROM unnest(NEW.liste_de_dates) AS d),
+    --     NEW.exercice
+    -- );
+    computed_year := NEW.exercice;
+    ae_numeric := replace(NEW.montant, ',', '.')::numeric;
 
     INSERT INTO budgetbase.operation (mission_id, ae, year)
     VALUES (NEW.id, ae_numeric, computed_year);
